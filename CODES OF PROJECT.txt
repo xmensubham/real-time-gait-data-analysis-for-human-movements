@@ -1,0 +1,1071 @@
+IMPORTANT THINGS
+
+that is for the user interface of the software basically
+for main live gauge interface
+its like an ornamental feature we included
+real time gait data analysis for human movements
+
+
+CODES
+VIDEOPROCESSOR.PY
+import cv2
+import mediapipe as mp
+import numpy as np
+import time
+from collections import deque
+
+
+class VideoProcessor:
+    """
+    NeuroGait Pro - Real-time gait analysis video processor
+
+    Responsibilities:
+    - Camera/video capture
+    - MediaPipe pose estimation
+    - Landmark extraction
+    - Joint angle calculation
+    - Step detection
+    - Gait metric generation
+    - Real-time data buffering
+    """
+
+    def __init__(self, source=0):
+        self.source = source
+
+        # OpenCV video capture
+        self.cap = cv2.VideoCapture(source)
+
+        # MediaPipe Pose
+        self.mp_pose = mp.solutions.pose
+        self.mp_drawing = mp.solutions.drawing_utils
+
+        self.pose = self.mp_pose.Pose(
+            static_image_mode=False,
+            model_complexity=1,
+            smooth_landmarks=True,
+            enable_segmentation=False,
+            min_detection_confidence=0.5,
+            min_tracking_confidence=0.5,
+        )
+
+        # Runtime variables
+        self.start_time = time.time()
+        self.prev_time = time.time()
+
+        # Metrics storage
+        self.metrics_history = []
+
+        # Step detection
+        self.step_count = 0
+        self.last_step_time = 0
+        self.step_times = deque(maxlen=20)
+        self.prev_left_heel_y = None
+        self.prev_right_heel_y = None
+
+        # Calibration
+        self.pixel_to_meter = 0.0025
+
+        # FPS
+        self.fps = 0
+
+    # =========================================================
+    # MATHEMATICAL UTILITIES
+    # =========================================================
+
+    @staticmethod
+    def calculate_angle(a, b, c):
+        """
+        Calculate angle between 3 points.
+
+        Parameters:
+            a, b, c -> numpy arrays [x, y]
+
+        Returns:
+            angle in degrees
+        """
+
+        a = np.array(a)
+        b = np.array(b)
+        c = np.array(c)
+
+        ba = a - b
+        bc = c - b
+
+        denominator = np.linalg.norm(ba) * np.linalg.norm(bc)
+
+        if denominator == 0:
+            return 0
+
+        cosine = np.dot(ba, bc) / denominator
+        cosine = np.clip(cosine, -1.0, 1.0)
+
+        angle = np.degrees(np.arccos(cosine))
+
+        return float(angle)
+
+    @staticmethod
+    def distance(p1, p2):
+        return np.linalg.norm(np.array(p1) - np.array(p2))
+
+    # =========================================================
+    # LANDMARK EXTRACTION
+    # =========================================================
+
+    def extract_landmarks(self, landmarks, width, height):
+        """
+        Extract important pose landmarks.
+        """
+
+        lm = self.mp_pose.PoseLandmark
+
+        points = {
+            'shoulder_l': (
+                int(landmarks[lm.LEFT_SHOULDER].x * width),
+                int(landmarks[lm.LEFT_SHOULDER].y * height)
+            ),
+            'shoulder_r': (
+                int(landmarks[lm.RIGHT_SHOULDER].x * width),
+                int(landmarks[lm.RIGHT_SHOULDER].y * height)
+            ),
+            'hip_l': (
+                int(landmarks[lm.LEFT_HIP].x * width),
+                int(landmarks[lm.LEFT_HIP].y * height)
+            ),
+            'hip_r': (
+                int(landmarks[lm.RIGHT_HIP].x * width),
+                int(landmarks[lm.RIGHT_HIP].y * height)
+            ),
+            'knee_l': (
+                int(landmarks[lm.LEFT_KNEE].x * width),
+                int(landmarks[lm.LEFT_KNEE].y * height)
+            ),
+            'knee_r': (
+                int(landmarks[lm.RIGHT_KNEE].x * width),
+                int(landmarks[lm.RIGHT_KNEE].y * height)
+            ),
+            'ankle_l': (
+                int(landmarks[lm.LEFT_ANKLE].x * width),
+                int(landmarks[lm.LEFT_ANKLE].y * height)
+            ),
+            'ankle_r': (
+                int(landmarks[lm.RIGHT_ANKLE].x * width),
+                int(landmarks[lm.RIGHT_ANKLE].y * height)
+            ),
+            'heel_l': (
+                int(landmarks[lm.LEFT_HEEL].x * width),
+                int(landmarks[lm.LEFT_HEEL].y * height)
+            ),
+            'heel_r': (
+                int(landmarks[lm.RIGHT_HEEL].x * width),
+                int(landmarks[lm.RIGHT_HEEL].y * height)
+            ),
+        }
+
+        return points
+
+    # =========================================================
+    # GAIT METRIC CALCULATIONS
+    # =========================================================
+
+    def calculate_metrics(self, points):
+        """
+        Calculate gait metrics.
+        """
+
+        knee_l = self.calculate_angle(
+            points['hip_l'],
+            points['knee_l'],
+            points['ankle_l']
+        )
+
+        knee_r = self.calculate_angle(
+            points['hip_r'],
+            points['knee_r'],
+            points['ankle_r']
+        )
+
+        hip_l = self.calculate_angle(
+            points['shoulder_l'],
+            points['hip_l'],
+            points['knee_l']
+        )
+
+        hip_r = self.calculate_angle(
+            points['shoulder_r'],
+            points['hip_r'],
+            points['knee_r']
+        )
+
+        # Step length approximation
+        step_pixels = self.distance(points['heel_l'], points['heel_r'])
+        step_length = step_pixels * self.pixel_to_meter
+
+        stride_length = step_length * 2
+
+        cadence = self.calculate_cadence()
+
+        walking_speed = (stride_length * cadence) / 120 if cadence > 0 else 0
+
+        phase = self.detect_gait_phase(points)
+
+        metrics = {
+            'time': round(time.time() - self.start_time, 2),
+            'knee_l': round(knee_l, 2),
+            'knee_r': round(knee_r, 2),
+            'hip_l': round(hip_l, 2),
+            'hip_r': round(hip_r, 2),
+            'stride_length': round(stride_length, 3),
+            'step_length': round(step_length, 3),
+            'cadence': round(cadence, 2),
+            'walking_speed': round(walking_speed, 2),
+            'step_count': self.step_count,
+            'phase': phase,
+        }
+
+        return metrics
+
+    # =========================================================
+    # STEP DETECTION
+    # =========================================================
+
+    def detect_steps(self, points):
+        """
+        Detect steps using heel vertical motion.
+        """
+
+        current_time = time.time()
+
+        left_heel_y = points['heel_l'][1]
+        right_heel_y = points['heel_r'][1]
+
+        if self.prev_left_heel_y is not None:
+            delta_left = left_heel_y - self.prev_left_heel_y
+            delta_right = right_heel_y - self.prev_right_heel_y
+
+            step_detected = False
+
+            # Heel drop detection
+            if delta_left > 5 or delta_right > 5:
+                if current_time - self.last_step_time > 0.3:
+                    step_detected = True
+
+            if step_detected:
+                self.step_count += 1
+                self.step_times.append(current_time)
+                self.last_step_time = current_time
+
+        self.prev_left_heel_y = left_heel_y
+        self.prev_right_heel_y = right_heel_y
+
+    def calculate_cadence(self):
+        """
+        Calculate steps per minute.
+        """
+
+        if len(self.step_times) < 2:
+            return 0
+
+        intervals = np.diff(self.step_times)
+
+        if len(intervals) == 0:
+            return 0
+
+        avg_interval = np.mean(intervals)
+
+        if avg_interval == 0:
+            return 0
+
+        cadence = 60 / avg_interval
+
+        return cadence
+
+    # =========================================================
+    # GAIT PHASE DETECTION
+    # =========================================================
+
+    def detect_gait_phase(self, points):
+        """
+        Simple stance/swing estimation.
+        """
+
+        left_heel_y = points['heel_l'][1]
+        right_heel_y = points['heel_r'][1]
+
+        heel_difference = abs(left_heel_y - right_heel_y)
+
+        if heel_difference < 10:
+            return 'STANCE'
+        else:
+            return 'SWING'
+
+    # =========================================================
+    # FRAME PROCESSING
+    # =========================================================
+
+    def process_frame(self):
+        """
+        Main frame processing pipeline.
+
+        Returns:
+            frame, metrics
+        """
+
+        success, frame = self.cap.read()
+
+        if not success:
+            return None, None
+
+        # Flip for mirror effect
+        frame = cv2.flip(frame, 1)
+
+        height, width, _ = frame.shape
+
+        # Convert to RGB
+        rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+
+        # Pose estimation
+        results = self.pose.process(rgb_frame)
+
+        metrics = None
+
+        if results.pose_landmarks:
+            landmarks = results.pose_landmarks.landmark
+
+            points = self.extract_landmarks(landmarks, width, height)
+
+            self.detect_steps(points)
+
+            metrics = self.calculate_metrics(points)
+
+            self.metrics_history.append(metrics)
+
+            # Draw skeleton
+            self.mp_drawing.draw_landmarks(
+                frame,
+                results.pose_landmarks,
+                self.mp_pose.POSE_CONNECTIONS,
+                self.mp_drawing.DrawingSpec(
+                    color=(0, 255, 200),
+                    thickness=2,
+                    circle_radius=2,
+                ),
+                self.mp_drawing.DrawingSpec(
+                    color=(255, 255, 255),
+                    thickness=2,
+                )
+            )
+
+            # Draw metrics overlay
+            self.draw_overlay(frame, metrics)
+
+        # FPS calculation
+        current_time = time.time()
+        delta = current_time - self.prev_time
+
+        if delta > 0:
+            self.fps = 1 / delta
+
+        self.prev_time = current_time
+
+        cv2.putText(
+            frame,
+            f"FPS: {int(self.fps)}",
+            (20, 40),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.8,
+            (0, 255, 0),
+            2,
+        )
+
+        return frame, metrics
+
+    # =========================================================
+    # OVERLAY DRAWING
+    # =========================================================
+
+    def draw_overlay(self, frame, metrics):
+        """
+        Draw clinical metrics on video frame.
+        """
+
+        if metrics is None:
+            return
+
+        overlay_lines = [
+            f"Steps: {metrics['step_count']}",
+            f"Cadence: {metrics['cadence']:.1f} spm",
+            f"Stride: {metrics['stride_length']:.2f} m",
+            f"Speed: {metrics['walking_speed']:.2f} m/s",
+            f"Phase: {metrics['phase']}",
+        ]
+
+        y = 80
+
+        for line in overlay_lines:
+            cv2.putText(
+                frame,
+                line,
+                (20, y),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                (0, 255, 200),
+                2,
+            )
+            y += 30
+
+    # =========================================================
+    # ACCESSORS
+    # =========================================================
+
+    def get_metrics_history(self):
+        return self.metrics_history
+
+    # =========================================================
+    # CLEANUP
+    # =========================================================
+
+    def release(self):
+        self.cap.release()
+        cv2.destroyAllWindows()
+
+
+
+CODE 2
+GAIT.PY
+
+import time
+from collections import deque
+
+
+class GaitPhaseDetector:
+    """
+    NeuroGait Pro - Gait phase analysis engine
+
+    Responsibilities:
+    - Detect stance and swing phases
+    - Heel strike detection
+    - Toe-off detection
+    - Phase transition analysis
+    - Temporal gait event tracking
+    - Gait symmetry estimation
+    """
+
+    def __init__(self):
+        # Previous frame positions
+        self.prev_left_heel_y = None
+        self.prev_right_heel_y = None
+
+        self.prev_left_toe_y = None
+        self.prev_right_toe_y = None
+
+        # Step timing
+        self.last_left_step = 0
+        self.last_right_step = 0
+
+        # Event history
+        self.events = deque(maxlen=100)
+
+        # Current state
+        self.current_phase = 'STANCE'
+
+        # Thresholds
+        self.heel_lift_threshold = -5
+        self.heel_drop_threshold = 5
+
+        self.min_step_interval = 0.3
+
+    # =========================================================
+    # MAIN PHASE DETECTION
+    # =========================================================
+
+    def detect_phase(self, points):
+        """
+        Main gait phase detection pipeline.
+
+        Parameters:
+            points -> landmark dictionary
+
+        Returns:
+            phase string
+        """
+
+        left_phase = self.detect_leg_phase(
+            side='LEFT',
+            heel_y=points['heel_l'][1]
+        )
+
+        right_phase = self.detect_leg_phase(
+            side='RIGHT',
+            heel_y=points['heel_r'][1]
+        )
+
+        combined_phase = self.combine_phases(
+            left_phase,
+            right_phase
+        )
+
+        self.current_phase = combined_phase
+
+        return combined_phase
+
+    # =========================================================
+    # SINGLE LEG ANALYSIS
+    # =========================================================
+
+    def detect_leg_phase(self, side, heel_y):
+        """
+        Detect gait phase for one leg.
+        """
+
+        current_time = time.time()
+
+        if side == 'LEFT':
+            previous = self.prev_left_heel_y
+        else:
+            previous = self.prev_right_heel_y
+
+        if previous is None:
+            self.store_previous(side, heel_y)
+            return 'STANCE'
+
+        delta = heel_y - previous
+
+        phase = 'STANCE'
+
+        # Heel moving upward
+        if delta < self.heel_lift_threshold:
+            phase = 'SWING'
+
+            self.register_event(
+                side,
+                'HEEL_LIFT',
+                current_time
+            )
+
+        # Heel contacting ground
+        elif delta > self.heel_drop_threshold:
+            phase = 'LOADING'
+
+            self.register_event(
+                side,
+                'HEEL_STRIKE',
+                current_time
+            )
+
+        self.store_previous(side, heel_y)
+
+        return phase
+
+    # =========================================================
+    # PHASE COMBINATION
+    # =========================================================
+
+    @staticmethod
+    def combine_phases(left_phase, right_phase):
+        """
+        Combine left/right phases into overall gait state.
+        """
+
+        if left_phase == 'SWING':
+            return 'LEFT SWING'
+
+        if right_phase == 'SWING':
+            return 'RIGHT SWING'
+
+        if left_phase == 'LOADING':
+            return 'LEFT LOADING'
+
+        if right_phase == 'LOADING':
+            return 'RIGHT LOADING'
+
+        return 'STANCE'
+
+    # =========================================================
+    # EVENT MANAGEMENT
+    # =========================================================
+
+    def register_event(self, side, event_type, timestamp):
+        """
+        Store gait event.
+        """
+
+        event = {
+            'side': side,
+            'event': event_type,
+            'time': timestamp
+        }
+
+        self.events.append(event)
+
+        if event_type == 'HEEL_STRIKE':
+            if side == 'LEFT':
+                self.last_left_step = timestamp
+            else:
+                self.last_right_step = timestamp
+
+    # =========================================================
+    # TEMPORAL PARAMETERS
+    # =========================================================
+
+    def calculate_step_time(self):
+        """
+        Calculate time between left/right heel strikes.
+        """
+
+        if self.last_left_step == 0 or self.last_right_step == 0:
+            return 0
+
+        return abs(self.last_left_step - self.last_right_step)
+
+    def calculate_stride_time(self):
+        """
+        Estimate stride timing.
+        """
+
+        heel_strikes = [
+            e for e in self.events
+            if e['event'] == 'HEEL_STRIKE'
+        ]
+
+        if len(heel_strikes) < 2:
+            return 0
+
+        intervals = []
+
+        for i in range(1, len(heel_strikes)):
+            if heel_strikes[i]['side'] == heel_strikes[i - 1]['side']:
+                dt = heel_strikes[i]['time'] - heel_strikes[i - 1]['time']
+                intervals.append(dt)
+
+        if not intervals:
+            return 0
+
+        return sum(intervals) / len(intervals)
+
+    # =========================================================
+    # SYMMETRY ANALYSIS
+    # =========================================================
+
+    def calculate_symmetry_index(self):
+        """
+        Estimate gait symmetry.
+
+        Returns:
+            percentage symmetry
+        """
+
+        left_events = [
+            e for e in self.events
+            if e['side'] == 'LEFT' and e['event'] == 'HEEL_STRIKE'
+        ]
+
+        right_events = [
+            e for e in self.events
+            if e['side'] == 'RIGHT' and e['event'] == 'HEEL_STRIKE'
+        ]
+
+        left_count = len(left_events)
+        right_count = len(right_events)
+
+        if left_count + right_count == 0:
+            return 100
+
+        difference = abs(left_count - right_count)
+
+        symmetry = 100 - (
+            difference / max(left_count, right_count, 1)
+        ) * 100
+
+        return round(symmetry, 2)
+
+    # =========================================================
+    # SUPPORT UTILITIES
+    # =========================================================
+
+    def store_previous(self, side, heel_y):
+        """
+        Store previous heel position.
+        """
+
+        if side == 'LEFT':
+            self.prev_left_heel_y = heel_y
+        else:
+            self.prev_right_heel_y = heel_y
+
+    def get_recent_events(self, limit=10):
+        """
+        Return recent gait events.
+        """
+
+        return list(self.events)[-limit:]
+
+    def reset(self):
+        """
+        Reset detector state.
+        """
+
+        self.prev_left_heel_y = None
+        self.prev_right_heel_y = None
+
+        self.prev_left_toe_y = None
+        self.prev_right_toe_y = None
+
+        self.last_left_step = 0
+        self.last_right_step = 0
+
+        self.events.clear()
+
+        self.current_phase = 'STANCE'
+
+
+CODE 3
+
+METRICS.PY
+
+
+import numpy as np
+import math
+from collections import deque
+
+
+class GaitMetrics:
+    """
+    NeuroGait Pro - Clinical gait metrics engine
+
+    Responsibilities:
+    - Joint angle calculations
+    - Distance measurements
+    - Stride estimation
+    - Cadence computation
+    - Walking speed calculation
+    - Data smoothing
+    - Clinical range validation
+    """
+
+    def __init__(self, pixel_to_meter=0.0025):
+        self.pixel_to_meter = pixel_to_meter
+
+        # Step timing history
+        self.step_timestamps = deque(maxlen=30)
+
+        # Smoothing buffers
+        self.knee_left_buffer = deque(maxlen=5)
+        self.knee_right_buffer = deque(maxlen=5)
+        self.hip_left_buffer = deque(maxlen=5)
+        self.hip_right_buffer = deque(maxlen=5)
+
+    # =========================================================
+    # BASIC GEOMETRY
+    # =========================================================
+
+    @staticmethod
+    def calculate_angle(a, b, c):
+        """
+        Calculate angle between three points using vector mathematics.
+
+        Parameters:
+            a, b, c -> (x, y)
+
+        Returns:
+            Angle in degrees
+        """
+
+        a = np.array(a)
+        b = np.array(b)
+        c = np.array(c)
+
+        ba = a - b
+        bc = c - b
+
+        denominator = np.linalg.norm(ba) * np.linalg.norm(bc)
+
+        if denominator == 0:
+            return 0.0
+
+        cosine_angle = np.dot(ba, bc) / denominator
+        cosine_angle = np.clip(cosine_angle, -1.0, 1.0)
+
+        angle = np.degrees(np.arccos(cosine_angle))
+
+        return float(angle)
+
+    @staticmethod
+    def euclidean_distance(p1, p2):
+        """
+        Calculate Euclidean distance between two points.
+        """
+
+        p1 = np.array(p1)
+        p2 = np.array(p2)
+
+        return float(np.linalg.norm(p1 - p2))
+
+    # =========================================================
+    # JOINT ANGLE CALCULATIONS
+    # =========================================================
+
+    def calculate_knee_angles(self, points):
+        """
+        Calculate left and right knee angles.
+        """
+
+        knee_left = self.calculate_angle(
+            points['hip_l'],
+            points['knee_l'],
+            points['ankle_l']
+        )
+
+        knee_right = self.calculate_angle(
+            points['hip_r'],
+            points['knee_r'],
+            points['ankle_r']
+        )
+
+        # Smooth values
+        knee_left = self.smooth_metric(self.knee_left_buffer, knee_left)
+        knee_right = self.smooth_metric(self.knee_right_buffer, knee_right)
+
+        return {
+            'knee_l': round(knee_left, 2),
+            'knee_r': round(knee_right, 2)
+        }
+
+    def calculate_hip_angles(self, points):
+        """
+        Calculate left and right hip angles.
+        """
+
+        hip_left = self.calculate_angle(
+            points['shoulder_l'],
+            points['hip_l'],
+            points['knee_l']
+        )
+
+        hip_right = self.calculate_angle(
+            points['shoulder_r'],
+            points['hip_r'],
+            points['knee_r']
+        )
+
+        hip_left = self.smooth_metric(self.hip_left_buffer, hip_left)
+        hip_right = self.smooth_metric(self.hip_right_buffer, hip_right)
+
+        return {
+            'hip_l': round(hip_left, 2),
+            'hip_r': round(hip_right, 2)
+        }
+
+    def calculate_ankle_angles(self, points):
+        """
+        Calculate ankle angles.
+        """
+
+        ankle_left = self.calculate_angle(
+            points['knee_l'],
+            points['ankle_l'],
+            points['heel_l']
+        )
+
+        ankle_right = self.calculate_angle(
+            points['knee_r'],
+            points['ankle_r'],
+            points['heel_r']
+        )
+
+        return {
+            'ankle_l': round(ankle_left, 2),
+            'ankle_r': round(ankle_right, 2)
+        }
+
+    # =========================================================
+    # STRIDE & STEP CALCULATIONS
+    # =========================================================
+
+    def calculate_step_length(self, points):
+        """
+        Estimate step length from heel separation.
+        """
+
+        heel_distance_pixels = self.euclidean_distance(
+            points['heel_l'],
+            points['heel_r']
+        )
+
+        step_length = heel_distance_pixels * self.pixel_to_meter
+
+        return round(step_length, 3)
+
+    def calculate_stride_length(self, step_length):
+        """
+        Stride = two consecutive steps.
+        """
+
+        stride_length = step_length * 2
+
+        return round(stride_length, 3)
+
+    # =========================================================
+    # CADENCE & SPEED
+    # =========================================================
+
+    def register_step(self, timestamp):
+        """
+        Store step timestamps for cadence analysis.
+        """
+
+        self.step_timestamps.append(timestamp)
+
+    def calculate_cadence(self):
+        """
+        Calculate cadence in steps per minute.
+        """
+
+        if len(self.step_timestamps) < 2:
+            return 0.0
+
+        timestamps = np.array(self.step_timestamps)
+
+        intervals = np.diff(timestamps)
+
+        if len(intervals) == 0:
+            return 0.0
+
+        avg_interval = np.mean(intervals)
+
+        if avg_interval <= 0:
+            return 0.0
+
+        cadence = 60.0 / avg_interval
+
+        return round(float(cadence), 2)
+
+    def calculate_walking_speed(self, stride_length, cadence):
+        """
+        Calculate walking speed.
+
+        Formula:
+            speed = (stride_length × cadence) / 120
+        """
+
+        speed = (stride_length * cadence) / 120
+
+        return round(float(speed), 3)
+
+    # =========================================================
+    # GAIT PHASE DETECTION
+    # =========================================================
+
+    def detect_gait_phase(self, points):
+        """
+        Estimate gait phase using heel heights.
+        """
+
+        left_heel_y = points['heel_l'][1]
+        right_heel_y = points['heel_r'][1]
+
+        heel_difference = abs(left_heel_y - right_heel_y)
+
+        if heel_difference < 8:
+            return 'STANCE'
+
+        if left_heel_y < right_heel_y:
+            return 'LEFT SWING'
+
+        return 'RIGHT SWING'
+
+    # =========================================================
+    # SIGNAL PROCESSING
+    # =========================================================
+
+    @staticmethod
+    def smooth_metric(buffer, value):
+        """
+        Simple moving average smoothing.
+        """
+
+        buffer.append(value)
+
+        return float(np.mean(buffer))
+
+    # =========================================================
+    # CLINICAL VALIDATION
+    # =========================================================
+
+    @staticmethod
+    def validate_angle(angle, minimum=0, maximum=180):
+        """
+        Ensure biomechanical angles stay within safe ranges.
+        """
+
+        return max(minimum, min(maximum, angle))
+
+    def classify_cadence(self, cadence):
+        """
+        Clinical cadence interpretation.
+        """
+
+        if cadence < 80:
+            return 'LOW'
+
+        if cadence <= 120:
+            return 'NORMAL'
+
+        return 'HIGH'
+
+    def classify_speed(self, speed):
+        """
+        Clinical walking speed interpretation.
+        """
+
+        if speed < 0.8:
+            return 'SLOW'
+
+        if speed <= 1.5:
+            return 'NORMAL'
+
+        return 'FAST'
+
+    # =========================================================
+    # COMPLETE METRIC PIPELINE
+    # =========================================================
+
+    def generate_metrics(self, points, step_count=0):
+        """
+        Generate complete gait analysis metrics.
+        """
+
+        knee = self.calculate_knee_angles(points)
+        hip = self.calculate_hip_angles(points)
+        ankle = self.calculate_ankle_angles(points)
+
+        step_length = self.calculate_step_length(points)
+        stride_length = self.calculate_stride_length(step_length)
+
+        cadence = self.calculate_cadence()
+
+        speed = self.calculate_walking_speed(
+            stride_length,
+            cadence
+        )
+
+        phase = self.detect_gait_phase(points)
+
+        metrics = {
+            'knee_l': knee['knee_l'],
+            'knee_r': knee['knee_r'],
+            'hip_l': hip['hip_l'],
+            'hip_r': hip['hip_r'],
+            'ankle_l': ankle['ankle_l'],
+            'ankle_r': ankle['ankle_r'],
+            'step_length': step_length,
+            'stride_length': stride_length,
+            'cadence': cadence,
+            'walking_speed': speed,
+            'step_count': step_count,
+            'phase': phase,
+            'cadence_status': self.classify_cadence(cadence),
+            'speed_status': self.classify_speed(speed),
+        }
+
+        return metrics
+
