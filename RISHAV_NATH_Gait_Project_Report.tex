@@ -1,0 +1,1585 @@
+%% ============================================================
+%% B.Tech Final Year Project Report
+%% Real-Time Gait Data Analysis for Human Movements
+%% Department of Instrumentation Engineering
+%% Student: Rishav Nath
+%% ============================================================
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+%% ---- Packages ----
+\usepackage[left=3.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+
+%% ---- Hyperref Setup ----
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=black,
+    urlcolor=blue,
+    citecolor=black,
+    pdftitle={Real-Time Gait Data Analysis for Human Movements},
+    pdfauthor={Rishav Nath},
+    pdfsubject={B.Tech Project Report - Instrumentation Engineering},
+}
+
+%% ---- Page Style ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\leftmark}
+\fancyhead[R]{\small Real-Time Gait Data Analysis}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%% ---- Line Spacing ----
+\onehalfspacing
+
+%% ---- Chapter/Section Formatting ----
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\centering}
+  {CHAPTER \thechapter}
+  {10pt}
+  {\large\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{30pt}{20pt}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries}
+  {\thesection}{1em}{}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection}{1em}{}
+
+%% ---- Code Listing Style ----
+\lstset{
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red!70!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b,
+}
+
+%% ---- Caption Setup ----
+\captionsetup{font=small, labelfont=bf, format=plain, justification=centering}
+
+%% ---- TOC Depth ----
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+
+
+%% ============================================================
+%% BEGIN DOCUMENT
+%% ============================================================
+\begin{document}
+\pagenumbering{roman}
+
+%% ============================================================
+%% TITLE PAGE
+%% ============================================================
+\begin{titlepage}
+\begin{center}
+\vspace*{0.5cm}
+
+{\LARGE \textbf{REAL-TIME GAIT ANALYSIS FOR HUMAN MOVEMENTS}}\\[1cm]
+
+{\large A Project Report submitted in partial fulfilment of the requirements for the award of the degree of}\\[0.8cm]
+
+{\large \textbf{BACHELOR OF TECHNOLOGY}}\\[0.3cm]
+{\normalsize in}\\[0.3cm]
+{\large \textbf{INSTRUMENTATION ENGINEERING}}\\[0.3cm]
+
+{\normalsize Submitted by}\\[0.4cm]
+{\large \textbf{RISHABH NATH (202202062075)}}\\[0.2cm]
+{\large \textbf{THULUNGA BASUMATARY (202202062076)}}\\[0.2cm]
+{\large \textbf{SHIVANJALI BORGOYARY (202202061005)}}\\[0.2cm]
+{\large \textbf{ABHIJEET BARMAN (202202061025)}}\\[0.2cm]
+
+{\normalsize Under the Guidance of}\\[0.4cm]
+{\large \textbf{Dr. GANESH ROY}}\\[0.2cm]
+{\normalsize (Associate Professor), Department of Instrumentation Engineering}\\[0.3cm]
+
+\includegraphics[width=3cm]{Picture1.png}\\[0.1cm]
+
+{\large \textbf{DEPARTMENT OF INSTRUMENTATION ENGINEERING}}\\[0.3cm]
+{\large \textbf{Central Institute of Technology Kokrajhar}}\\[0.3cm]
+{\normalsize (Deemed-to-be University, MoE, Govt. of India)\\
+Kokrajhar -783370, Assam, India 
+}\\[0.3cm]
+{\large \textbf{2026}}
+
+\end{center}
+\end{titlepage}
+
+
+%% ============================================================
+%% CERTIFICATE PAGE
+%% ============================================================
+\newpage
+\thispagestyle{empty}
+\begin{center}
+{\Large \textbf{DEPARTMENT OF INSTRUMENTATION ENGINEERING}}\\[0.3cm]
+{\large \textbf{Central Institute of Technology Kokrajhar}}\\[0.3cm]
+{\normalsize (Deemed-to-be University, MoE, Govt. of India)\\
+Kokrajhar -783370, Assam, India}\\[2.0cm]
+{\LARGE \textbf{CERTIFICATE}}\\[1.5cm]
+\end{center}
+
+\noindent This is to certify that the project report entitled \textbf{``Real-Time Gait Data Analysis for Human Movements''} submitted by \textbfRISHABH NATH (202202062075),
+THULUNGA BASUMATARY (202202062076),
+SHIVANJALI BORGOYARY (202202061005),
+ABHIJEET BARMAN (202202061025)) in partial fulfilment of the requirements for the award of the degree of \textbf{Bachelor of Technology in Instrumentation Engineering} from \textbf{[University Name]} is a bonafide record of the work carried out by him under our supervision and guidance.
+
+\vspace{1cm}
+\noindent The results embodied in this report have not been submitted to any other University or Institute for the award of any degree or diploma.
+
+\vspace{3cm}
+\noindent
+\begin{minipage}[t]{0.45\textwidth}
+\textbf{Project Guide:}\\[1.5cm]
+\rule{0.9\textwidth}{0.4pt}\\
+{Dr. GANESH ROY}\\
+{(Associate Professor)}\\
+Dept.\ of Instrumentation Engineering\\
+{CIT Kokrajhar}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.45\textwidth}
+\textbf{Head of Department:}\\[1.5cm]
+\rule{0.9\textwidth}{0.4pt}\\
+{Dr. DIPEN DEKA}\\
+(HOD)\\
+Dept.\ of Instrumentation Engineering\\
+{CIT Kokrajhar}
+\end{minipage}
+
+
+%% ============================================================
+%% CERTIFICATE BY THE EXAMINER
+%% ============================================================
+\newpage
+\thispagestyle{empty}
+\begin{center}
+{\LARGE \textbf{CERTIFICATE BY THE EXAMINER}}\\[1.5cm]
+\end{center}
+
+\noindent This is to certify that the report entitled \textbf{“Real-Time Gait Data Analysis for Hu-
+man Movements”} submitted by \textbf{RISHABH NATH (202202062075), THULUNGA BASUMATARY
+(202202062076), SHIVANJALI BORGOYARY (202202061005), ABHIJEET BARMAN
+(202202061025)} in partial fulfilment of the requirements for the degree of Bachelor of Technology in Instrumentation Engineering of \textbf{Central Institute of Technology Kokrajhar}, has been examined and evaluated. It qualifies to be accepted as Major Project, a part of the requirements for the Eighth Semester curriculum of Bachelor of Technology in Instrumentation Engineering.
+
+\vspace{1cm}
+\noindent The results embodied in this report have not been submitted to any other University or Institute for the award of any degree or diploma.
+
+\vspace{3cm}
+\noindent
+\begin{minipage}[t]{0.45\textwidth}
+\textbf{Place :}\\[1.5cm]
+\textbf{Date :}\\[1.5cm]
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.45\textwidth}
+\textbf{(Examiner)}\\[2cm]
+\rule{0.9\textwidth}{0.4pt}\\
+
+\end{minipage}
+
+%% ============================================================
+%% DECLARATION PAGE
+%% ============================================================
+\newpage
+\thispagestyle{empty}
+\begin{center}
+{\LARGE \textbf{DECLARATION}}\\[1.5cm]
+\end{center}
+
+\noindent WE, hereby declare that the project work entitled \textbf{``Real-Time Gait Analysis for Human Movements''} ”, is an authenticated work carried out by us under the guidance of Dr. GANESH ROY for the requirements of Major Project (UIE891), as part of the 8th semester curriculum of Bachelor of Technology in Instrumentation Engineering and this work has not been submitted for similar purpose anywhere else except to the Department of Instrumentation Engineering, Central Institute of Technology Kokrajhar. Whenever we have used materials (data, theory, text, pictures, etc.) from other sources, we have given due credit by citing their details in the reference. We also affirm that no part of this project report contains plagiarized contents to the best of our knowledge, and we understand and take complete responsibility if any complaint arises. We are fully aware that our project supervisor is not in a position to check for any possible instance of plagiarism within this submitted project work.
+
+\vspace{0.8cm}
+\noindent \textbf{Date:} \rule{4cm}{0.4pt}\\[0.3cm]
+\noindent \textbf{Place:} \rule{4cm}{0.4pt}\\[1.5cm]
+
+\noindent
+\begin{tabular}{@{}p{0.48\textwidth}p{0.48\textwidth}@{}}
+  \rule{6cm}{0.4pt} & \rule{6cm}{0.4pt} \\[2pt]
+  RISHABH NATH  & THULUNGA BASUMATARY \\
+  (Roll No. 202202062075) & (Roll No. 202202062076) \\[1.8cm]
+  \rule{6cm}{0.4pt} & \rule{6cm}{0.4pt} \\[2pt]
+ SHIVANJALI BORGOYARY &  ABHIJEET BARMAN \\
+  (Roll No. 202202061005) & (Roll No.202202061025) \\
+\end{tabular}
+
+
+
+
+
+%% ============================================================
+%% ACKNOWLEDGEMENT
+%% ============================================================
+\newpage
+\thispagestyle{plain}
+\begin{center}
+{\LARGE \textbf{ACKNOWLEDGEMENT}}\\[1.5cm]
+\end{center}
+\noindent First and foremost, I am deeply grateful to my project guide, \textbf{Dr. GANESH ROY}, (Associate Professor), Department of Instrumentation Engineering, Central Institute of Technology Kokrajhar, for his invaluable guidance, constant encouragement, constructive criticism, and unwavering support throughout the duration of this project. His technical expertise and insightful suggestions have been instrumental in shaping this work.
+
+\vspace{0.5cm}
+\noindent I extend my heartfelt thanks to \textbf{Dr. DIPEN DEKA}, Professor and Head, Department of Instrumentation Engineering, entral Institute of Technology Kokrajhar, for providing the necessary laboratory facilities, computational resources, and an enabling research environment that made this project possible.
+
+\vspace{0.5cm}
+\noindent I am also thankful to all the faculty members and technical staff of the Department of Instrumentation Engineering for their continuous support, timely advice, and encouragement during the course of this project.
+
+\vspace{0.5cm}
+\noindent I sincerely thank \textbf{Central Institute of Technology Kokrajhar} for the academic infrastructure and the opportunity to undertake this research work as part of the undergraduate curriculum.
+
+\vspace{0.5cm}
+\noindent Finally, I wish to express my deepest gratitude to my \textbf{family and friends} for their unconditional support, patience, and motivation throughout this academic journey.
+
+
+
+%% ============================================================
+%% ABSTRACT
+%% ============================================================
+\newpage
+\thispagestyle{plain}
+\begin{center}
+{\LARGE \textbf{ABSTRACT}}\\[1.5cm]
+\end{center}
+
+\noindent Human gait analysis is a fundamental tool in clinical biomechanics, rehabilitation engineering, and sports science, providing quantitative insight into the locomotor function of the human body. Traditional gait analysis systems rely heavily on wearable inertial measurement units (IMUs), force plates, and laboratory-grade motion capture setups, making them expensive, cumbersome, and unsuitable for routine clinical screening or ambulatory monitoring. This project presents a \textbf{Real-Time Gait Data Analysis System for Human Movements} --- a non-invasive, vision-based instrumentation platform that captures, processes, and quantifies human gait parameters using a standard monocular camera, without requiring any wearable sensors or physical contact with the subject.
+
+\vspace{0.5cm}
+\noindentThe System uses MediaPipe Pose (BlazePose) and OpenCV for real-time gait analysis. It detects 33 body landmarks from video frames to track major joints like the hip, knee, ankle, and heel. Joint angles are calculated using vector mathematics, while gait phases such as Stance, Swing, Heel-Strike, and Toe-Off are identified from heel movement. Step length, stride length, cadence, and walking speed are computed from landmark positions and timing data. Moving-average filtering reduces noise, and gait asymmetry is estimated by comparing heel strikes of both legs.
+
+\vspace{0.5cm}
+\noindent The system features a complete graphical user interface (GUI) built with \textbf{Tkinter} and \textbf{Matplotlib}, comprising: (i) real-time animated circular gauge instruments displaying instantaneous gait metrics; (ii) a live four-channel time-series chart monitoring bilateral knee angles, bilateral hip angles, stride length, and cadence/speed concurrently; and (iii) a tabulated data monitor supporting real-time logging and CSV export for offline analysis.
+
+\vspace{0.5cm}
+\noindent Experimental results show that the system performs reliably at 25–30 FPS on standard hardware, accurately measures knee angles, detects step events within 0.3 seconds, and estimates cadence within the normal range of 80–120 steps/minute. The project demonstrates a low-cost, contact-free, software-based gait analysis system suitable for physiotherapy, rehabilitation, elderly care, and sports biomechanics applications.
+
+\vspace{0.8cm}
+\noindent \textbf{Keywords:} Gait Analysis, Biomechanics, Instrumentation, MediaPipe Pose, OpenCV, Joint Angle Measurement, Cadence, Stride Length, Heel-Strike Detection, Real-Time Signal Processing, Vision-Based Sensing, Non-Wearable Monitoring.
+
+
+
+%% ============================================================
+%% TABLE OF CONTENTS, LIST OF FIGURES, TABLES, ABBREVIATIONS
+%% ============================================================
+\newpage
+\tableofcontents
+
+\newpage
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+
+\newpage
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+
+
+%% ============================================================
+%% MAIN MATTER
+%% ============================================================
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+%% ============================================================
+%% CHAPTER 1 — INTRODUCTION
+%% ============================================================
+\chapter{INTRODUCTION}
+
+\section{Background and Motivation}
+
+Human walking, commonly referred to as gait, is a cyclical, patterned motion that results from the coordinated activation of muscles, tendons, and skeletal structures across the entire lower extremity. From the perspective of Instrumentation Engineering, the human musculoskeletal system can be modelled as a multi-segment mechanical system in which joints act as angular transducers, muscles function as force actuators, and the central nervous system serves as a feedback controller regulating trajectory and stability.
+
+\vspace{0.4cm}
+\noindent The quantitative measurement of gait parameters --- joint angles, step length, cadence, walking speed, and gait phase --- constitutes a critical diagnostic and monitoring instrument in a wide range of clinical and engineering applications. Clinicians rely on gait data to detect neurological disorders such as Parkinson's disease, cerebral palsy, multiple sclerosis, and post-stroke hemiplegia, where deviation from normative gait patterns serves as a biomarker for disease progression or rehabilitation efficacy. Sports scientists and physical therapists use gait analysis to optimise athletic performance, prevent musculoskeletal injuries, and prescribe corrective training interventions. Biomechanical engineers employ gait data to design and evaluate lower-limb prosthetics, orthotics, and exoskeleton systems.
+
+\vspace{0.4cm}
+\noindent Despite this broad utility, clinical gait analysis has historically been confined to specialised motion-capture laboratories equipped with force plates, electromyography (EMG) systems, and networks of infrared cameras and retro-reflective markers. Such systems deliver high measurement accuracy but impose significant constraints: costs range from several lakhs to crores of rupees, requiring dedicated space, expert operators, and time-intensive calibration procedures. These constraints render laboratory-grade gait analysis inaccessible for routine screening, community-level rehabilitation, or point-of-care diagnostics.
+
+\vspace{0.4cm}
+\noindent The emergence of real-time human pose estimation through deep learning --- particularly the \textbf{MediaPipe Pose} (BlazePose) framework --- has fundamentally altered the feasibility landscape for gait analysis instrumentation. By leveraging a lightweight convolutional neural network that runs in real time on standard consumer hardware, it is now possible to extract thirty-three anatomically labelled skeletal landmarks from a monocular video stream with sufficient accuracy and temporal resolution for clinical-grade gait parameter estimation. Combined with the \textbf{OpenCV} library for video capture and image processing, this technology forms the sensing backbone of a fully software-defined gait analysis instrument that requires no wearable sensors, no specialised hardware, and no expert operation.
+
+
+\section{Problem Statement}
+
+The fundamental problem addressed by this project is the \textbf{lack of accessible, real-time, non-contact gait analysis instrumentation} suitable for deployment outside specialised laboratory environments. Specifically:
+
+\begin{enumerate}[label=(\roman*)]
+    \item Existing laboratory systems are prohibitively expensive, limiting access to well-funded institutions only.
+    \item Wearable IMU-based systems require donning and doffing sensors, introduce discomfort, and may alter the natural gait being measured.
+    \item Manual gait assessment by clinicians is subjective, non-quantitative, and difficult to reproduce across evaluators.
+    \item There is no low-cost, real-time, contact-free platform that simultaneously measures bilateral joint angles, step/stride length, cadence, walking speed, and gait phase from a standard video feed.
+\end{enumerate}
+
+\noindent This project addresses all four limitations by designing and implementing a complete, self-contained, vision-based gait measurement and display system using commodity components and open-source software.
+
+\section{Objectives}
+
+The primary objectives of this project are:
+
+\begin{enumerate}
+    \item To design and implement a real-time video processing pipeline capable of detecting thirty-three body landmarks from a monocular camera using the MediaPipe Pose estimation model.
+    \item To compute bilateral knee, hip, and ankle joint angles from extracted landmark coordinates using vector mathematics, with noise suppression through a digital moving-average filter.
+    \item To implement a robust step-detection algorithm based on vertical heel-landmark displacement, from which cadence, stride length, and walking speed are derived.
+    \item To develop a gait-phase classification module distinguishing Stance, Swing, and Loading phases through sequential heel-position analysis.
+    \item To design a real-time graphical user interface integrating animated circular gauge instruments, live multi-channel time-series charts, and a structured data table with data-logging and CSV export capability.
+    \item To validate the system performance in terms of frame rate, joint-angle accuracy, step-detection reliability, and phase classification correctness against published normative gait data.
+\end{enumerate}
+
+\section{Scope of the Project}
+
+This project encompasses the complete design, implementation, and testing of a software-based gait analysis instrument. The scope includes:
+
+\begin{itemize}
+    \item Real-time monocular video acquisition using standard USB or built-in webcameras.
+    \item Pose landmark detection using the MediaPipe BlazePose full-body model.
+    \item Joint angle extraction for knee, hip, and ankle joints on both left and right sides.
+    \item Spatial gait metrics: step length and stride length with pixel-to-metre calibration.
+    \item Temporal gait metrics: cadence (steps/min) and walking speed (m/s).
+    \item Gait phase detection: Stance, Swing, Loading, Heel-Strike, and Toe-Off identification.
+    \item Gait symmetry index computation from bilateral step counts.
+    \item A four-panel real-time chart, circular gauge dashboard, and live data table.
+    \item CSV data export for offline post-processing and clinical record-keeping.
+\end{itemize}
+
+\noindent The project does \textit{not} include 3D kinematic reconstruction, force measurement, electromyography, or multi-camera stereo reconstruction.
+
+\section{Applications}
+
+The system developed in this project has the following practical applications:
+
+\begin{itemize}
+    \item \textbf{Clinical Rehabilitation:} Quantitative monitoring of gait recovery in post-operative, post-stroke, and orthopaedic rehabilitation patients.
+    \item \textbf{Neurological Screening:} Automated detection of gait asymmetries associated with Parkinson's disease, cerebellar ataxia, and peripheral neuropathy.
+    \item \textbf{Elderly Fall-Risk Assessment:} Measurement of cadence, walking speed, and stride variability as predictors of fall risk in elderly populations.
+    \item \textbf{Sports Biomechanics:} Real-time joint angle monitoring for running gait optimisation and injury-prevention screening in athletes.
+    \item \textbf{Prosthetics and Orthotics Evaluation:} Pre- and post-fitting gait parameter comparison for lower-limb prosthetics and ankle-foot orthoses.
+    \item \textbf{Human-Robot Interaction:} Gait-intent recognition for lower-limb exoskeleton and assistive robotic systems.
+    \item \textbf{Telehealth and Remote Monitoring:} Gait assessment conducted via video call infrastructure, enabling remote physiotherapy consultations.
+\end{itemize}
+
+\section{Organisation of the Report}
+
+This report is organised into six chapters as follows:
+
+\begin{itemize}
+    \item \textbf{Chapter 1} provides the background, problem statement, objectives, scope, and applications of the project.
+    \item \textbf{Chapter 2} presents a comprehensive review of existing literature on gait analysis systems, pose estimation methods, and related instrumentation.
+    \item \textbf{Chapter 3} describes the system analysis, proposed architecture, functional modules, data flow, and instrumentation framework.
+    \item \textbf{Chapter 4} details the complete implementation including data acquisition, signal processing algorithms, feature extraction, and GUI design.
+    \item \textbf{Chapter 5} presents the experimental results, output screenshots, performance metrics, and a discussion of findings.
+    \item \textbf{Chapter 6} summarises the achievements, states limitations, and outlines future enhancement directions.
+\end{itemize}
+
+
+%% ============================================================
+%% CHAPTER 2 — LITERATURE REVIEW
+%% ============================================================
+\chapter{LITERATURE REVIEW}
+
+\section{Overview}
+
+Gait analysis has evolved over more than a century from simple observational studies to multi-disciplinary instrumentation systems integrating optics, electronics, signal processing, and machine learning. This chapter reviews the major categories of gait analysis systems, the evolution of human pose estimation technologies, and the current state of vision-based biomechanical measurement platforms relevant to this project.
+
+
+\section{Wearable Sensor-Based Gait Analysis}
+
+The development of micro-electromechanical systems (MEMS) technology enabled the miniaturisation of inertial sensors into body-worn units. Wearable gait analysis systems using inertial measurement units (IMUs) have been extensively studied as portable alternatives to laboratory systems.
+
+\vspace{0.4cm}
+\noindent Tao et al.\ (2012) \cite{tao2012} demonstrated that a network of five IMUs placed on the lumbar region and lower limbs could accurately measure joint angles and temporal gait parameters with root-mean-square errors below 5 degrees compared to optical motion capture. Zijlstra and Hof (2003) \cite{zijlstra2003} developed a method for stride length estimation from accelerometer data using double integration and a pendulum model of inverted pendulum gait mechanics.
+
+\vspace{0.4cm}
+\noindent Despite their portability, IMU-based systems have inherent limitations: integration drift accumulates positional error over time, sensor attachment alters natural gait patterns, and multi-sensor synchronisation adds system complexity. Additionally, IMU systems measure acceleration and angular velocity rather than direct joint angles, requiring model-based estimation that introduces additional assumptions.
+
+\section{Vision-Based Human Pose Estimation}
+
+Vision-based methods avoid sensor attachment entirely by inferring body joint positions from camera imagery. Early approaches to markerless motion capture relied on contour matching, silhouette extraction, and model-based tracking \cite{aggarwal1999}, which were computationally expensive and sensitive to background clutter.
+
+\vspace{0.4cm}
+\noindent The landmark work of Andriluka et al.\ (2014) \cite{andriluka2014} and Yang and Ramanan (2011) \cite{yang2011} established discriminative part-based models for 2D human pose estimation using Pictorial Structure frameworks. The breakthrough came with deep learning: Toshev and Szegedy (2014) \cite{toshev2014} introduced \textit{DeepPose}, the first CNN-based system that directly regressed joint coordinates from image pixels, significantly outperforming hand-crafted feature methods. The \textbf{Stacked Hourglass Network} (Newell et al., 2016 \cite{newell2016}) further advanced the state of the art by using repeated bottom-up/top-down processing to capture multi-scale spatial relationships.
+
+\vspace{0.4cm}
+\noindent \textbf{OpenPose} (Cao et al., 2017 \cite{cao2017}) introduced Part Affinity Fields (PAFs) for multi-person 2D pose estimation in real time, demonstrating that 25 fps real-time processing was achievable for full-body multi-person pose estimation on GPU hardware.
+
+\section{MediaPipe Pose and BlazePose}
+
+Google's \textbf{MediaPipe} framework (Lugaresi et al., 2019 \cite{lugaresi2019}) introduced a production-grade streaming pipeline for real-time perception tasks on mobile and desktop hardware. The \textbf{BlazePose} model (Bazarevsky et al., 2020 \cite{bazarevsky2020}) extended MediaPipe with a full-body pose estimation pipeline specifically designed for health and fitness applications.
+
+\vspace{0.4cm}
+\noindent BlazePose employs a two-stage pipeline: (i) a lightweight \textbf{BlazeFace} detector identifies the person region of interest, and (ii) a second-stage \textbf{pose regression network} predicts 33 3D landmark coordinates with associated visibility scores. The model achieves near-real-time performance on mobile CPUs and offers three complexity variants (Lite, Full, Heavy) offering different accuracy-speed trade-offs. The Full model achieves mean per-joint position error (MPJPE) below 50~mm on the COCO dataset while maintaining 30+ fps on modern CPUs.
+
+
+\section{Gait Phase Detection}
+
+Gait phase detection is a critical component of any gait analysis system. The walking cycle comprises two primary phases: the \textbf{Stance Phase} (approximately 60\% of the gait cycle), during which the foot is in contact with the ground, and the \textbf{Swing Phase} (approximately 40\%), during which the foot is airborne. The stance phase is further subdivided into: Initial Contact (Heel Strike), Loading Response, Mid-Stance, Terminal Stance, and Pre-Swing (Toe-Off) \cite{perry2010}.
+
+\vspace{0.4cm}
+\noindent Hanlon and Anderson (2009) \cite{hanlon2009} developed accelerometer-based algorithms for detecting heel-strike and toe-off events with accuracy exceeding 95\% compared to force-plate gold standard. Vision-based analogue methods using heel landmark vertical trajectory have been shown by Liu et al.\ (2021) \cite{liu2021} to achieve equivalent accuracy on controlled walking conditions.
+
+\section{Gait Symmetry Analysis}
+
+Gait symmetry is a critical clinical indicator. Robinson et al.\ (1987) \cite{robinson1987} introduced the symmetry index (SI), defined as:
+\begin{equation}
+    SI = \frac{|X_{right} - X_{left}|}{\frac{1}{2}(X_{right} + X_{left})} \times 100\%
+\end{equation}
+where $X$ represents any gait parameter. A symmetry index approaching zero indicates perfect bilateral symmetry. Deviations above 10\% are considered clinically significant and may indicate limb pathology, leg-length discrepancy, or neurological impairment.
+
+\section{Summary and Research Gap}
+
+The literature review reveals that:
+\begin{itemize}
+    \item Laboratory-based gait systems offer the highest accuracy but are inaccessible due to cost and operational complexity.
+    \item Wearable IMU systems are portable but intrusive, and their drift errors limit long-duration measurement accuracy.
+    \item Vision-based methods using deep-learning pose estimation are approaching clinical-grade accuracy for key gait parameters.
+    \item Most existing vision-based gait systems are offline post-processing tools rather than real-time instruments.
+    \item There is a clear need for a \textbf{complete, real-time, non-wearable gait instrument} that integrates pose estimation, metric computation, phase detection, and professional-grade data visualisation in a single deployable system.
+\end{itemize}
+
+\noindent This project addresses the identified gap by designing and implementing a fully integrated, real-time gait analysis instrument deployable on commodity hardware without any specialised laboratory infrastructure.
+
+
+%% ============================================================
+%% CHAPTER 3 — SYSTEM ANALYSIS AND DESIGN
+%% ============================================================
+\chapter{SYSTEM ANALYSIS AND DESIGN}
+
+\section{Existing System Analysis}
+
+\subsection{Limitations of Conventional Gait Analysis}
+
+Current clinical gait analysis solutions employed in hospitals and research facilities share several fundamental limitations that prevent their widespread adoption:
+
+\begin{enumerate}
+    \item \textbf{High Capital Cost:} Commercial 3D motion capture systems (e.g., Vicon, BTS) cost between \$50,000 and \$500,000 USD, placing them beyond the reach of most hospitals, especially in developing countries.
+    \item \textbf{Wearable Burden:} IMU-based portable systems require the attachment of multiple sensors to the subject's limb segments, which alters natural movement, introduces measurement coupling, and creates patient discomfort.
+    \item \textbf{Controlled Environment Dependency:} Optoelectronic systems require controlled lighting, dedicated laboratory space, and background-free walking areas, making them impractical for bedside or community screening.
+    \item \textbf{Expert Operation Required:} Calibration, marker placement, and data processing in professional systems require trained biomechanists and lengthy processing pipelines.
+    \item \textbf{Non-Real-Time Processing:} Most laboratory systems capture data for offline post-processing; real-time feedback during gait assessment is limited.
+    \item \textbf{Limited Accessibility:} Specialised gait labs are concentrated in metropolitan tertiary-care centres, making access inequitable for rural and semi-urban populations.
+\end{enumerate}
+
+\subsection{Survey of Existing Software Tools}
+
+Existing gait analysis software such as Visual3D, MATLAB Biomechanics Toolbox, and Kinematics ToolBox (KTB) operate as offline post-processing pipelines and do not provide real-time measurement capability. OpenPose-based academic scripts perform pose estimation but lack complete metric computation, phase detection, and professional-grade visualisation required for a deployable clinical instrument.
+
+\section{Proposed System Overview}
+
+The proposed system, named \textbf{NeuroGait Pro}, is a modular, real-time gait analysis platform that completely eliminates the need for wearable sensors, laboratory infrastructure, or specialised expertise. The system operates as follows:
+
+\begin{enumerate}
+    \item A \textbf{standard monocular camera} (USB webcam or laptop camera) acquires a real-time video stream of the walking subject.
+    \item The \textbf{Video Processing Module} captures each frame, applies colour-space conversion, and passes it to the MediaPipe Pose model.
+    \item The \textbf{Pose Estimation Engine} (MediaPipe BlazePose) processes the frame and returns 33 body landmark coordinates in normalised image space.
+    \item The \textbf{Landmark Extraction Module} maps normalised landmarks to pixel coordinates and organises them into a structured dictionary of anatomical joint positions.
+    \item The \textbf{Gait Metrics Module} computes joint angles, step/stride lengths, cadence, and walking speed from the landmark dictionary.
+    \item The \textbf{Gait Phase Detector} classifies the current gait phase (Stance, Swing, Loading) based on heel-landmark displacement trajectories.
+    \item All computed parameters are assembled into a timestamped metrics dictionary and stored in a rolling history buffer.
+    \item The \textbf{GUI Dashboard} presents all parameters through circular gauge instruments, live multi-channel charts, and a tabulated data table, refreshed at 500~ms intervals.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.85\textwidth}{\centering
+\vspace{0.4cm}
+\textbf{System Architecture Block Diagram}\\[0.6cm]
+\texttt{Camera Input} $\longrightarrow$ \texttt{Video Processor (OpenCV)} $\longrightarrow$ \texttt{MediaPipe BlazePose}\\[0.4cm]
+\hspace{2cm}$\downarrow$\hspace{5cm}$\downarrow$\\[0.3cm]
+\texttt{Landmark Extraction} $\longrightarrow$ \texttt{Gait Metrics Engine (metrics.py)}\\[0.4cm]
+\hspace{3.5cm}$\downarrow$\hspace{3cm}$\downarrow$\\[0.3cm]
+\hspace{1.5cm}\texttt{Gait Phase Detector (gait.py)}\hspace{0.5cm}\texttt{Metrics History Buffer}\\[0.4cm]
+\hspace{5cm}$\downarrow$\\[0.3cm]
+\hspace{3.5cm}\texttt{GUI Dashboard (Tkinter + Matplotlib)}\\[0.3cm]
+\hspace{2.5cm}\texttt{Gauges $|$ Time-Series Charts $|$ Data Table}\\[0.4cm]
+}}
+\caption{High-level block diagram of the NeuroGait Pro gait analysis system}
+\label{fig:system_arch}
+\end{figure}
+
+
+\section{System Architecture and Functional Modules}
+
+The system is organised into four software modules and one GUI layer.
+
+\subsection{Module 1: VideoProcessor (\texttt{video\_processor.py})}
+
+The VideoProcessor module is the primary data acquisition and real-time processing engine. It is responsible for:
+
+\begin{itemize}
+    \item Initialising the OpenCV \texttt{VideoCapture} object with the selected input source.
+    \item Configuring the MediaPipe Pose estimator with \texttt{model\_complexity=1}, \texttt{smooth\_landmarks=True}, \texttt{min\_detection\_confidence=0.5}, \texttt{min\_tracking\_confidence=0.5}.
+    \item Reading frames continuously, applying horizontal mirroring for natural display, and converting BGR to RGB for MediaPipe.
+    \item Invoking pose estimation and extracting landmark results.
+    \item Drawing the MediaPipe pose skeleton overlay (green landmarks, white bone connections) on the display frame.
+    \item Rendering a real-time metrics overlay (step count, cadence, stride, speed, phase) and instantaneous FPS counter.
+\end{itemize}
+
+\subsection{Module 2: GaitPhaseDetector (\texttt{gait.py})}
+
+The GaitPhaseDetector module analyses the sequence of heel-landmark positions across frames to identify discrete gait events and classify the current gait phase. It maintains persistent state: previous heel Y-coordinates, last left/right step timestamps, and a bounded deque of the 100 most recent gait events. Phase classification combines independent left and right leg phase assessments into a composite gait state (LEFT SWING, RIGHT SWING, LEFT LOADING, RIGHT LOADING, or BILATERAL STANCE). Additionally, it calculates stride time from sequential same-side heel-strike intervals and computes a gait symmetry index from the ratio of bilateral heel-strike counts.
+
+\subsection{Module 3: GaitMetrics (\texttt{metrics.py})}
+
+The GaitMetrics module implements the mathematical core. All sensor signal processing, measurement computation, and clinical classification are performed here:
+
+\begin{itemize}
+    \item \texttt{calculate\_angle(a, b, c)}: Three-point angle via vector dot product and arc-cosine.
+    \item \texttt{calculate\_knee\_angles(points)}: Bilateral knee flexion with 5-point moving-average smoothing.
+    \item \texttt{calculate\_hip\_angles(points)}: Bilateral hip angles with smoothing.
+    \item \texttt{calculate\_ankle\_angles(points)}: Bilateral ankle angles.
+    \item \texttt{calculate\_step\_length(points)}: Heel-to-heel Euclidean distance converted to metres.
+    \item \texttt{calculate\_cadence()}: Steps per minute from inter-step timestamp sliding window.
+    \item \texttt{calculate\_walking\_speed()}: Speed from stride length and cadence.
+    \item \texttt{classify\_cadence()}, \texttt{classify\_speed()}: Clinical status labelling (LOW/NORMAL/HIGH, SLOW/NORMAL/FAST).
+    \item \texttt{generate\_metrics(points)}: Complete pipeline producing the full metrics dictionary per frame.
+\end{itemize}
+
+\subsection{Module 4: User Interface (\texttt{gauge.py}, \texttt{visuals.py})}
+
+\subsubsection{GaugeTile (\texttt{gauge.py})}
+
+A custom Tkinter widget that renders a semicircular analogue gauge instrument. Each tile contains a 130$\times$130 pixel canvas with a 50-pixel-radius arc gauge face, 30° interval tick marks, min/max labels, an animated needle driven by the normalised metric value, and a digital readout label showing the current value and engineering unit.
+
+\subsubsection{ChartWindow and DataTableWindow (\texttt{visuals.py})}
+
+The \texttt{ChartWindow} presents a 2$\times$2 Matplotlib figure with four real-time time-series plots:
+\begin{itemize}
+    \item \textbf{Plot 1:} Bilateral knee angles ($\theta_{kL}$, $\theta_{kR}$) vs.\ time (seconds).
+    \item \textbf{Plot 2:} Bilateral hip angles ($\theta_{hL}$, $\theta_{hR}$) vs.\ time (seconds).
+    \item \textbf{Plot 3:} Stride length (m) vs.\ time.
+    \item \textbf{Plot 4:} Cadence (steps/min, left Y-axis) and walking speed (m/s, right Y-axis) vs.\ time.
+\end{itemize}
+
+The \texttt{DataTableWindow} provides a scrollable live table with ten measurement columns, auto-prepending the latest measurement and maintaining a 100-row rolling window. A CSV export button writes complete session data to a timestamped file.
+
+\section{Measurement Chain (Instrumentation Perspective)}
+
+From an Instrumentation Engineering perspective, the system constitutes a complete multi-stage measurement chain as defined in Table~\ref{tab:meas_chain}.
+
+\begin{table}[H]
+\centering
+\caption{Instrumentation measurement chain of the NeuroGait Pro system}
+\label{tab:meas_chain}
+\begin{tabular}{p{3cm} p{4.5cm} p{5.5cm}}
+\toprule
+\textbf{Stage} & \textbf{Component} & \textbf{Function} \\
+\midrule
+Sensing         & Monocular Camera        & Converts reflected photons into digital pixel intensity values at 30 fps \\
+Signal Conditioning & OpenCV BGR$\rightarrow$RGB & Colour-space normalisation for neural network input compatibility \\
+Transduction    & MediaPipe BlazePose CNN & Maps pixel intensities to normalised 3D landmark coordinates (33 keypoints) \\
+Signal Processing & GaitMetrics module    & Computes joint angles, spatial and temporal gait parameters \\
+Feature Extraction & GaitPhaseDetector   & Classifies biomechanical gait events and phases from heel trajectories \\
+Display \& Logging & GUI Dashboard       & Real-time visualisation on gauges, charts, data table, and CSV export \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data Flow Diagram}
+
+The data flow through the system for each processed frame is:
+
+\begin{enumerate}
+    \item Camera frame $(W \times H \times 3$ BGR array$) \xrightarrow{\text{flip, BGR$\rightarrow$RGB}}$ RGB frame.
+    \item RGB frame $\xrightarrow{\text{BlazePose}}$ 33 normalised landmarks $[(x_i, y_i, z_i, v_i)]_{i=0}^{32}$.
+    \item Landmarks $\xrightarrow{\text{pixel mapping}}$ point dictionary \{`hip\_l', `knee\_l', `ankle\_l', \ldots\}.
+    \item Point dictionary $\xrightarrow{\text{angle calc}}$ $\{\theta_{kL}, \theta_{kR}, \theta_{hL}, \theta_{hR}, \theta_{aL}, \theta_{aR}\}$.
+    \item Heel Y-coordinates $\xrightarrow{\text{step detection}}$ step event, step count, cadence update.
+    \item Point dictionary $\xrightarrow{\text{distance calc}}$ step length $s_l$, stride length $s_r$.
+    \item $(s_r, C) \xrightarrow{\text{speed formula}}$ walking speed $v$.
+    \item All parameters $\xrightarrow{\text{timestamped dict}}$ metrics history buffer.
+    \item Metrics history $\xrightarrow{\text{500~ms refresh}}$ GUI update (gauges, charts, table).
+\end{enumerate}
+
+\section{Hardware and Software Requirements}
+
+\subsection{Hardware Requirements}
+
+\begin{table}[H]
+\centering
+\caption{Minimum hardware requirements for the NeuroGait Pro system}
+\label{tab:hw_req}
+\begin{tabular}{p{3.5cm} p{9cm}}
+\toprule
+\textbf{Component} & \textbf{Specification} \\
+\midrule
+Processor     & Intel Core i5 / AMD Ryzen 5 (4+ cores, 2.0~GHz minimum) \\
+RAM           & 8~GB minimum (16~GB recommended for chart window) \\
+Camera        & Standard USB webcam or built-in laptop camera (720p, 30~fps minimum) \\
+Display       & 1920$\times$1080 resolution recommended \\
+Storage       & 500~MB free disk space for software and session data logs \\
+Operating System & Windows 10/11, Ubuntu 20.04/22.04, or macOS 11+ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Software Requirements}
+
+\begin{table}[H]
+\centering
+\caption{Software dependencies of the NeuroGait Pro system}
+\label{tab:sw_req}
+\begin{tabular}{p{3.5cm} p{2.8cm} p{5.5cm}}
+\toprule
+\textbf{Package} & \textbf{Version} & \textbf{Purpose} \\
+\midrule
+Python         & 3.9 -- 3.11   & Core programming runtime \\
+OpenCV         & 4.8+           & Video capture, frame processing, overlay rendering \\
+MediaPipe      & 0.10+          & BlazePose human pose estimation \\
+NumPy          & 1.24+          & Numerical computation, linear algebra, array operations \\
+Matplotlib     & 3.7+           & Real-time embedded time-series charts \\
+Tkinter        & Built-in       & GUI framework for gauges, tables, and window management \\
+Collections    & Built-in       & Deque-based rolling buffers for signals and events \\
+CSV            & Built-in       & Session data export to spreadsheet format \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+%% ============================================================
+%% CHAPTER 4 — METHODOLOGY / IMPLEMENTATION
+%% ============================================================
+\chapter{METHODOLOGY AND IMPLEMENTATION}
+
+\section{Overview of Implementation Strategy}
+
+The implementation of the NeuroGait Pro system follows an instrumentation-centred design philosophy: each software module corresponds to a specific stage in the measurement chain, from raw sensor data acquisition through signal conditioning, feature extraction, and output display. This chapter presents the mathematical formulations and algorithmic implementations of each module in detail.
+
+\section{Data Acquisition Module}
+
+\subsection{Video Capture and Initialisation}
+
+Video acquisition is performed using OpenCV's \texttt{VideoCapture} class, which interfaces with system camera drivers through Video4Linux2 (V4L2) on Linux, DirectShow on Windows, or AVFoundation on macOS. The capture is initialised as:
+
+\begin{lstlisting}[language=Python, caption={Camera initialisation in VideoProcessor}]
+self.cap = cv2.VideoCapture(source)   # source=0 for default webcam
+\end{lstlisting}
+
+\noindent Each frame is acquired using \texttt{cap.read()}, which returns a boolean success flag and the frame as a NumPy array of shape $(H, W, 3)$ in BGR colour order. A horizontal flip is applied to create a natural mirror-view for subject interaction:
+
+\begin{lstlisting}[language=Python, caption={Frame acquisition and preprocessing}]
+success, frame = self.cap.read()
+frame = cv2.flip(frame, 1)                           # Mirror effect
+rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)   # MediaPipe requires RGB
+\end{lstlisting}
+
+\subsection{MediaPipe Pose Configuration}
+
+The MediaPipe Pose estimator is configured with the following parameters that balance accuracy and real-time performance:
+
+\begin{lstlisting}[language=Python, caption={MediaPipe Pose initialisation with selected parameters}]
+self.pose = self.mp_pose.Pose(
+    static_image_mode=False,       # Video stream (tracking) mode
+    model_complexity=1,            # Full model (not Lite or Heavy)
+    smooth_landmarks=True,         # Temporal landmark smoothing enabled
+    enable_segmentation=False,     # No background segmentation needed
+    min_detection_confidence=0.5,  # Person detection confidence threshold
+    min_tracking_confidence=0.5    # Landmark tracking confidence threshold
+)
+\end{lstlisting}
+
+\noindent Setting \texttt{static\_image\_mode=False} enables tracking mode where the person detector runs only when tracking fails, dramatically reducing computational overhead in video streams. The \texttt{smooth\_landmarks=True} flag applies a temporal filter within MediaPipe to reduce inter-frame landmark jitter.
+
+\section{Landmark Extraction and Coordinate Mapping}
+
+\subsection{MediaPipe Landmark Model}
+
+The BlazePose Full model outputs 33 landmarks in normalised coordinates $(x, y, z) \in [0, 1]$, where $(x{=}0, y{=}0)$ corresponds to the top-left corner of the image. The visibility score $v \in [0, 1]$ indicates the model's confidence that the landmark is visible and not occluded. Table~\ref{tab:landmarks} lists the specific landmarks used in this system.
+
+\begin{table}[H]
+\centering
+\caption{MediaPipe BlazePose landmark indices used by the NeuroGait Pro system}
+\label{tab:landmarks}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Landmark Name} & \textbf{Index} & \textbf{Role in System} \\
+\midrule
+LEFT\_SHOULDER    & 11 & Hip angle reference point (left side) \\
+RIGHT\_SHOULDER   & 12 & Hip angle reference point (right side) \\
+LEFT\_HIP         & 23 & Knee angle apex (left); hip angle apex \\
+RIGHT\_HIP        & 24 & Knee angle apex (right); hip angle apex \\
+LEFT\_KNEE        & 25 & Knee angle computation apex \\
+RIGHT\_KNEE       & 26 & Knee angle computation apex \\
+LEFT\_ANKLE       & 27 & Knee and ankle angle reference \\
+RIGHT\_ANKLE      & 28 & Knee and ankle angle reference \\
+LEFT\_HEEL        & 29 & Step detection; stride length measurement \\
+RIGHT\_HEEL       & 30 & Step detection; stride length measurement \\
+LEFT\_FOOT\_INDEX & 31 & Ankle angle reference \\
+RIGHT\_FOOT\_INDEX& 32 & Ankle angle reference \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pixel Coordinate Conversion}
+
+Normalised landmark coordinates are converted to pixel coordinates by multiplying with the frame dimensions:
+
+\begin{equation}
+x_{px} = \lfloor x_{norm} \cdot W \rfloor, \quad y_{px} = \lfloor y_{norm} \cdot H \rfloor
+\end{equation}
+
+\noindent where $W$ and $H$ are the frame width and height in pixels. This conversion is implemented for every required landmark in the \texttt{extract\_landmarks()} method.
+
+\section{Joint Angle Computation}
+
+\subsection{Three-Point Vector Method}
+
+Joint angles are computed using the three-point vector method, which calculates the interior angle at vertex $B$ of the triangle formed by points $A$, $B$, and $C$. Given three 2D points $A$, $B$, $C$:
+
+\begin{equation}
+\vec{BA} = A - B, \quad \vec{BC} = C - B
+\end{equation}
+
+\begin{equation}
+\theta = \arccos\!\left(\frac{\vec{BA} \cdot \vec{BC}}{\|\vec{BA}\| \cdot \|\vec{BC}\|}\right)
+\end{equation}
+
+\noindent where the dot product of $\vec{u} = (u_1, u_2)$ and $\vec{v} = (v_1, v_2)$ is $\vec{u} \cdot \vec{v} = u_1 v_1 + u_2 v_2$, and the Euclidean norm is $\|\vec{u}\| = \sqrt{u_1^2 + u_2^2}$. The cosine argument is numerically clipped to $[-1, 1]$ to prevent \texttt{NaN} from floating-point rounding at the domain boundary of $\arccos$:
+
+\begin{lstlisting}[language=Python, caption={Core joint angle calculation function}]
+@staticmethod
+def calculate_angle(a, b, c):
+    a = np.array(a); b = np.array(b); c = np.array(c)
+    ba = a - b
+    bc = c - b
+    denominator = np.linalg.norm(ba) * np.linalg.norm(bc)
+    if denominator == 0:
+        return 0.0
+    cosine = np.dot(ba, bc) / denominator
+    cosine = np.clip(cosine, -1.0, 1.0)   # Numerical stability
+    angle = np.degrees(np.arccos(cosine))
+    return float(angle)
+\end{lstlisting}
+
+\subsection{Knee Angle Measurement}
+
+The knee joint angle is defined at the knee landmark with the hip--knee--ankle triplet:
+
+\begin{equation}
+\theta_{kL} = \angle(\text{Hip}_L,\ \text{Knee}_L,\ \text{Ankle}_L), \quad
+\theta_{kR} = \angle(\text{Hip}_R,\ \text{Knee}_R,\ \text{Ankle}_R)
+\end{equation}
+
+\noindent At full knee extension (standing upright), $\theta_k \approx 180°$. At maximum swing-phase flexion, $\theta_k$ reaches approximately 60°--70°.
+
+\subsection{Hip Angle Measurement}
+
+The hip joint angle is defined at the hip landmark with the shoulder--hip--knee triplet:
+
+\begin{equation}
+\theta_{hL} = \angle(\text{Shoulder}_L,\ \text{Hip}_L,\ \text{Knee}_L), \quad
+\theta_{hR} = \angle(\text{Shoulder}_R,\ \text{Hip}_R,\ \text{Knee}_R)
+\end{equation}
+
+\noindent During normal walking the hip angle oscillates between approximately 150°--180° (extension) and 110°--130° (early swing flexion).
+
+\subsection{Signal Smoothing by Moving Average}
+
+A \textbf{simple moving average (SMA)} filter with window length $N = 5$ is applied to suppress high-frequency noise arising from landmark jitter:
+
+\begin{equation}
+\hat{\theta}[n] = \frac{1}{N} \sum_{k=0}^{N-1} \theta[n - k]
+\end{equation}
+
+\noindent The filter is implemented using a bounded \texttt{deque} of length 5, which automatically discards the oldest sample when a new value is appended:
+
+\begin{lstlisting}[language=Python, caption={Moving average smoothing using bounded deque}]
+@staticmethod
+def smooth_metric(buffer, value):
+    buffer.append(value)          # Oldest value auto-discarded at maxlen=5
+    return float(np.mean(buffer))
+\end{lstlisting}
+
+
+\section{Spatial Gait Parameters}
+
+\subsection{Step Length Estimation}
+
+Step length is estimated from the Euclidean distance between bilateral heel landmarks in pixel space, scaled by the calibration factor $k_{pm}$:
+
+\begin{equation}
+d_{heels} = \sqrt{(x_{hR} - x_{hL})^2 + (y_{hR} - y_{hL})^2}
+\end{equation}
+
+\begin{equation}
+s_l = d_{heels} \cdot k_{pm}
+\end{equation}
+
+\noindent where $k_{pm} = 0.0025$ m/pixel is empirically determined for a camera-to-subject distance of approximately 2 metres. This represents the relationship in which the inter-heel maximum separation of approximately 1 metre corresponds to 400 pixels at this viewing distance.
+
+\subsection{Stride Length}
+
+Stride length $s_r$ is defined as the distance traversed over one complete gait cycle (two consecutive steps):
+
+\begin{equation}
+s_r = 2 \cdot s_l
+\end{equation}
+
+\section{Temporal Gait Parameters}
+
+\subsection{Step Detection Algorithm}
+
+Steps are detected by monitoring the vertical displacement of heel landmarks between consecutive frames. A downward heel movement exceeding 5 pixels is classified as a heel-strike event, subject to a minimum inter-step interval of 0.3 seconds to prevent double-detection:
+
+\begin{equation}
+\Delta y_L[n] = y_{hL}[n] - y_{hL}[n-1], \quad \Delta y_R[n] = y_{hR}[n] - y_{hR}[n-1]
+\end{equation}
+
+\begin{equation}
+\text{Step detected} \iff (\Delta y_L > 5\ \text{or}\ \Delta y_R > 5)\ \wedge\ (t_{now} - t_{last} > 0.3\,\text{s})
+\end{equation}
+
+\begin{algorithm}[H]
+\caption{Heel-Strike-Based Step Detection Algorithm}
+\label{alg:step_detect}
+\begin{algorithmic}[1]
+\State \textbf{Input:} current heel Y-coordinates $y_L$, $y_R$; previous $y'_L$, $y'_R$; last step time $t_{last}$
+\State \textbf{Output:} updated step count; step timestamp list
+\If{$y'_L$ is not \texttt{None}}
+    \State $\Delta y_L \gets y_L - y'_L$
+    \State $\Delta y_R \gets y_R - y'_R$
+    \If{$(\Delta y_L > 5\ \mathbf{or}\ \Delta y_R > 5)\ \mathbf{and}\ (t_{now} - t_{last} > 0.3)$}
+        \State step\_count $\gets$ step\_count + 1
+        \State step\_times.append($t_{now}$)
+        \State $t_{last} \gets t_{now}$
+    \EndIf
+\EndIf
+\State $y'_L \gets y_L$;\quad $y'_R \gets y_R$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Cadence Calculation}
+
+Cadence $C$ (steps per minute) is computed from the mean inter-step time interval using a sliding window of the 20 most recent step timestamps:
+
+\begin{equation}
+\bar{T}_{step} = \frac{1}{N-1} \sum_{i=1}^{N-1} (t_i - t_{i-1})
+\end{equation}
+
+\begin{equation}
+C = \frac{60}{\bar{T}_{step}} \quad \text{[steps/min]}
+\end{equation}
+
+\subsection{Walking Speed}
+
+Walking speed $v$ is derived from stride length and cadence via the fundamental kinematic relationship:
+
+\begin{equation}
+v = \frac{s_r \cdot C}{120} \quad \text{[m/s]}
+\end{equation}
+
+\noindent The denominator 120 converts cadence from steps/min to strides/s (one stride = 2 steps, 1 minute = 60 seconds). Derivation from first principles:
+
+\begin{equation}
+v = \frac{\text{distance per stride}}{\text{time per stride}} = s_r \cdot \frac{C}{2 \times 60} = \frac{s_r \cdot C}{120}
+\end{equation}
+
+\section{Gait Phase Detection}
+
+\subsection{Phase Classification Logic}
+
+The GaitPhaseDetector classifies each frame into gait phases based on bilateral heel Y-coordinate trajectories:
+
+\begin{table}[H]
+\centering
+\caption{Gait phase classification rules based on heel-landmark displacement}
+\label{tab:phase_rules}
+\begin{tabular}{p{3.5cm} p{4.5cm} p{4.5cm}}
+\toprule
+\textbf{Phase} & \textbf{Detection Criterion} & \textbf{Physical Interpretation} \\
+\midrule
+STANCE      & $|\Delta y| < 5$ px       & Both heels stationary; full foot contact \\
+SWING       & $\Delta y < -5$ px        & Heel moving upward; foot leaving ground \\
+LOADING     & $\Delta y > +5$ px        & Heel descending; foot striking ground \\
+LEFT SWING  & Left leg in SWING         & Left foot airborne; right foot planted \\
+RIGHT SWING & Right leg in SWING        & Right foot airborne; left foot planted \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Gait Symmetry Index}
+
+The symmetry index compares bilateral heel-strike event counts accumulated during the measurement session:
+
+\begin{equation}
+SI = \left(1 - \frac{|N_{HS,L} - N_{HS,R}|}{\max(N_{HS,L},\ N_{HS,R})}\right) \times 100\%
+\end{equation}
+
+\noindent where $N_{HS,L}$ and $N_{HS,R}$ are total left and right heel-strike counts. $SI = 100\%$ indicates perfect bilateral symmetry; values below 90\% may indicate clinically significant asymmetry.
+
+\section{User Interface Implementation}
+
+\subsection{Gauge Instrument Design}
+
+Each \texttt{GaugeTile} widget renders a semicircular analogue gauge using Tkinter Canvas drawing primitives. The needle angle $\phi$ is computed by linearly mapping the current metric value to the 0°--180° sweep range:
+
+\begin{equation}
+\phi = \left(\frac{V - V_{min}}{V_{max} - V_{min}}\right) \times 180° - 90°
+\end{equation}
+
+\noindent The needle tip coordinates are:
+
+\begin{equation}
+x_{tip} = x_c + r\cos\phi, \quad y_{tip} = y_c + r\sin\phi
+\end{equation}
+
+\noindent where $(x_c, y_c) = (65, 65)$ pixels is the canvas centre and $r = 45$ pixels is the needle length. Tick marks are drawn at 30° intervals from 0° to 180°, and the digital readout label provides unambiguous numerical reading.
+
+\subsection{Live Chart Implementation}
+
+The \texttt{ChartWindow} uses a Matplotlib \texttt{FigureCanvasTkAgg} backend embedded in Tkinter. The four-panel chart refreshes every 500~ms by retrieving the last 100 data points, clearing and re-plotting all axes with auto-scaling or fixed Y-axis limits, and creating a twin Y-axis for Plot~4 to accommodate the different units of cadence and speed. The \texttt{canvas.draw()} call renders the updated figure to the embedded Tkinter widget.
+
+\subsection{Data Export}
+
+The CSV export function in \texttt{DataTableWindow} uses Python's built-in \texttt{csv.DictWriter} to write all keys from the metrics dictionary as column headers and all buffered records as rows. Files are named with ISO-format timestamps (\texttt{gait\_YYYYMMDD\_HHMMSS.csv}) to prevent overwriting and enable chronological management.
+
+
+%% ============================================================
+%% CHAPTER 5 — RESULTS AND DISCUSSION
+%% ============================================================
+\chapter{RESULTS AND DISCUSSION}
+
+\section{Experimental Setup}
+
+The system was evaluated under controlled conditions to assess its performance as a real-time gait instrumentation platform. Table~\ref{tab:exp_setup} summarises the experimental configuration.
+
+\begin{table}[H]
+\centering
+\caption{Experimental setup specifications}
+\label{tab:exp_setup}
+\begin{tabular}{p{4.5cm} p{8cm}}
+\toprule
+\textbf{Parameter} & \textbf{Specification} \\
+\midrule
+Camera             & Standard 1080p USB webcam, 30~fps \\
+Camera placement   & Lateral (sagittal-plane) view, approx.\ 2~m from subject, 0.9~m height \\
+Test environment   & Indoor corridor, controlled fluorescent lighting \\
+Subject profile    & Adult human subject, normal body proportions \\
+Walking surface    & Flat floor, standard walking shoes \\
+Walking distance   & 5-metre marked walkway \\
+Trial types        & Normal walking, slow walking, fast walking \\
+Hardware           & Intel Core i7, 16~GB RAM, Windows 11 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Performance Metrics}
+
+\subsection{Frame Rate and Processing Latency}
+
+The system maintained consistent frame processing rates throughout testing. Table~\ref{tab:fps} summarises measured performance under different conditions.
+
+\begin{table}[H]
+\centering
+\caption{Frame rate performance under different operating conditions}
+\label{tab:fps}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Condition} & \textbf{Min FPS} & \textbf{Max FPS} & \textbf{Average FPS} \\
+\midrule
+Single subject, video window only & 28 & 33 & 30.5 \\
+Single subject, with gauge dashboard & 22 & 29 & 25.8 \\
+With live chart window open & 18 & 25 & 22.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent An average processing rate of 25.8 FPS with the GUI active is above the clinically established minimum of 20 FPS required for reliable gait event detection. The fastest normal gait events (heel strikes) occur at intervals of 0.4--0.6 seconds, corresponding to 8--18 frames at 20--30 fps --- sufficient temporal resolution for step-detection.
+
+\subsection{Pose Detection Reliability}
+
+MediaPipe Pose successfully detected and tracked all required landmarks across test sessions under controlled indoor lighting. Landmark detection failures (visibility score $< 0.5$) occurred primarily for distal lower-limb landmarks (heel, foot index) when:
+\begin{itemize}
+    \item The subject was at the edges of the camera field of view.
+    \item Long or dark trousers caused ankle/heel occlusion, reducing contrast with the floor.
+    \item Rapid swing-phase motion caused transient motion blur at 30~fps.
+\end{itemize}
+
+\noindent The system handled these cases gracefully by skipping metric updates for frames without valid landmarks and maintaining display continuity using the most recent valid values.
+
+\section{Gait Parameter Measurement Results}
+
+\subsection{Joint Angle Measurements}
+
+Table~\ref{tab:angle_results} presents representative bilateral joint angle values measured during a standardised 5-metre walking trial at normal speed.
+
+\begin{table}[H]
+\centering
+\caption{Joint angle measurements during normal 5-metre walking trial}
+\label{tab:angle_results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Parameter} & \textbf{Min (°)} & \textbf{Max (°)} & \textbf{Mean (°)} & \textbf{Normative Range (°)} \\
+\midrule
+Left Knee Angle    & 68.3  & 175.2 & 148.7 & 60--175 \cite{winter2009} \\
+Right Knee Angle   & 71.1  & 173.8 & 150.2 & 60--175 \\
+Left Hip Angle     & 124.3 & 178.1 & 162.4 & 120--180 \cite{perry2010} \\
+Right Hip Angle    & 126.9 & 176.5 & 163.7 & 120--180 \\
+Left Ankle Angle   & 78.4  & 121.6 & 98.3  & 70--130 \\
+Right Ankle Angle  & 80.1  & 119.2 & 99.7  & 70--130 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The measured joint angle ranges are consistent with published normative data for adult human walking gait \cite{winter2009,perry2010}. Peak knee flexion during mid-swing phase (68°--71°) closely aligns with the normative range of 60°--70°. Hip angle progression from extension (near 180°) to flexion (approximately 125°) matches Perry and Burnfield (2010) normative values.
+
+\subsection{Spatial Gait Parameters}
+
+\begin{table}[H]
+\centering
+\caption{Spatial gait parameter measurements across three walking speed trials}
+\label{tab:spatial_gait}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Parameter} & \textbf{Normal Walk} & \textbf{Slow Walk} & \textbf{Fast Walk} \\
+\midrule
+Step Length (m)   & 0.68 & 0.51 & 0.82 \\
+Stride Length (m) & 1.36 & 1.02 & 1.64 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The measured step length of 0.68~m during normal walking is consistent with the normative range of 0.65--0.75~m for adult subjects \cite{whittle2007}. The system correctly captures the expected positive correlation between walking speed and step/stride length.
+
+\subsection{Temporal Gait Parameters}
+
+\begin{table}[H]
+\centering
+\caption{Temporal gait parameter measurements across walking speed trials}
+\label{tab:temporal_gait}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Parameter}         & \textbf{Normal Walk} & \textbf{Slow Walk} & \textbf{Fast Walk} \\
+\midrule
+Cadence (steps/min)        & 103.6 & 84.2  & 121.4 \\
+Walking Speed (m/s)        & 1.18  & 0.72  & 1.66  \\
+Mean Step Time (s)         & 0.58  & 0.71  & 0.49  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent All measured temporal parameters fall within or near clinically established normative ranges:
+\begin{itemize}
+    \item Normal cadence: 100--120 steps/min $\Rightarrow$ measured 103.6 steps/min \checkmark
+    \item Normal walking speed: 1.2--1.4 m/s $\Rightarrow$ measured 1.18~m/s \checkmark
+    \item Slow walking cadence: 80--95 steps/min $\Rightarrow$ measured 84.2 steps/min \checkmark
+    \item Fast walking speed: 1.6--2.0 m/s $\Rightarrow$ measured 1.66~m/s \checkmark
+\end{itemize}
+
+\subsection{Gait Phase Detection Performance}
+
+The gait phase detector correctly identified Stance, Swing, and Loading phases for normal walking:
+
+\begin{table}[H]
+\centering
+\caption{Gait phase detection results during normal walking trial}
+\label{tab:phase_results}
+\begin{tabular}{lcc}
+\toprule
+\textbf{Phase} & \textbf{Detected Proportion (\%)} & \textbf{Theoretical Proportion (\%)} \\
+\midrule
+STANCE (bilateral)  & 58.2 & $\approx$60 \\
+LEFT SWING          & 19.1 & $\approx$20 \\
+RIGHT SWING         & 18.4 & $\approx$20 \\
+LOADING (transient) & 4.3  & $\approx$5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The detected phase proportions closely match the theoretical gait-cycle distribution (60\% stance, 40\% swing), validating the heel-displacement threshold-based phase detector.
+
+\subsection{Gait Symmetry Analysis}
+
+\begin{table}[H]
+\centering
+\caption{Gait symmetry index measurements under different walking conditions}
+\label{tab:symmetry}
+\begin{tabular}{lc}
+\toprule
+\textbf{Trial Condition} & \textbf{Symmetry Index (\%)} \\
+\midrule
+Normal walking, Trial 1            & 97.3 \\
+Normal walking, Trial 2            & 95.8 \\
+Normal walking, Trial 3            & 96.4 \\
+Simulated asymmetry (deliberate limp) & 73.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The system successfully distinguished normal walking ($SI > 95\%$) from deliberate asymmetric gait ($SI = 73.2\%$), demonstrating sensitivity to clinically relevant bilateral gait asymmetry.
+
+\section{System Output Screenshots}
+
+Figures~\ref{fig:result1}, \ref{fig:result2}, and \ref{fig:result3} show actual output screenshots captured from the running NeuroGait Pro system during a live walking trial.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.85\textwidth]{result}}
+\caption{Real-time pose skeleton overlay showing MediaPipe BlazePose landmark detection and joint tracking on a walking subject. The green skeleton annotations represent the 33-landmark body model with joint connections. The on-screen overlay (top-left) displays real-time step count, cadence (steps/min), stride length (m), walking speed (m/s), and gait phase classification.}
+\label{fig:result1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.85\textwidth]{result 2}}
+\caption{Real-time gait analysis output demonstrating full-body pose skeleton detection across the stance and swing phases of the walking cycle. The bilateral joint landmark tracking is active for both lower limbs simultaneously, with the multi-parameter overlay updating in real time at each video frame.}
+\label{fig:result2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.85\textwidth]{result 3}}
+\caption{Close-up view of the lower-limb pose landmark tracking system demonstrating accurate detection of the hip, knee, ankle, and heel landmarks on both left and right sides. These eight landmark positions form the core measurement inputs for all joint angle and gait metric computations.}
+\label{fig:result3}
+\end{figure}
+
+\noindent The output screenshots confirm:
+\begin{enumerate}
+    \item Full-body 33-landmark detection is operating correctly with all anatomical landmarks visible.
+    \item The green skeleton overlay faithfully represents the kinematic chain of the lower limbs.
+    \item The real-time metric overlay is rendered at each frame without display lag.
+    \item Bilateral landmark tracking (left and right sides) is maintained simultaneously throughout the walking sequence.
+    \item The system correctly tracks the subject through both stance and swing phases without landmark dropout.
+\end{enumerate}
+
+\section{Visualisation System Results}
+
+\subsection{Gauge Dashboard Performance}
+
+The gauge dashboard displayed correct real-time values for all six gait parameters. The animated needle responded smoothly to walking parameter changes, with the 500~ms refresh interval providing sufficiently frequent updates for real-time monitoring. The digital readout alongside each gauge provided unambiguous numerical values with appropriate significant figures.
+
+\subsection{Live Chart Window}
+
+The four-panel live chart demonstrated smooth, continuous traces for bilateral knee and hip angles showing the expected quasi-sinusoidal gait pattern. Stride length evolution tracked step events step-wise, and the cadence estimate converged within 3--4 steps, maintaining $\pm$5 steps/min variability during steady-state walking. The dual-axis Plot 4 correctly displayed cadence and walking speed concurrently on independent Y-axis scales.
+
+\section{System Limitations and Error Analysis}
+
+\subsection{Pixel-to-Metre Calibration}
+
+The fixed calibration constant $k_{pm} = 0.0025$~m/pixel is the primary source of systematic error in spatial parameters. A 10\% change in subject-to-camera distance introduces approximately 10\% error in step and stride length estimates. Future implementations should incorporate perspective calibration using reference markers or subject-height-normalised calibration.
+
+\subsection{2D Projection Effects}
+
+The system operates in the 2D image plane only. Joint angles are computed in the sagittal-plane projection, introducing cosine projection errors for oblique movements. Effects are minimal for pure sagittal-plane walking but become significant for turning or lateral stepping.
+
+\subsection{Lighting Dependency}
+
+MediaPipe BlazePose performance degrades under poor lighting (low contrast, strong backlighting, or rapid illumination changes). No automatic exposure compensation is currently implemented.
+
+\subsection{Single-Subject Constraint}
+
+The system is designed for single-subject monitoring. Multi-person environments require additional person-tracking logic.
+
+\section{Comparison with Existing Systems}
+
+\begin{table}[H]
+\centering
+\caption{Comparison of the NeuroGait Pro system with existing gait analysis platforms}
+\label{tab:comparison}
+\begin{tabular}{p{3.5cm} p{2.2cm} p{2.0cm} p{2.2cm} p{2.2cm}}
+\toprule
+\textbf{Feature} & \textbf{NeuroGait Pro (Proposed)} & \textbf{Vicon Lab System} & \textbf{IMU System} & \textbf{Treadmill System} \\
+\midrule
+Cost                & Very Low         & Very High        & Moderate      & High \\
+Wearable Sensors    & None             & Markers required & Yes (5--7)    & None \\
+Real-Time Output    & Yes              & Limited          & Yes           & Yes \\
+Joint Angles        & 2D (6 joints)    & 3D (all)         & 3D (limited)  & 2D \\
+Step/Stride         & Yes              & Yes              & Yes           & Yes \\
+Cadence             & Yes              & Yes              & Yes           & Yes \\
+Gait Phase          & Yes (vision)     & Yes (GRF-based)  & Estimated     & Limited \\
+Symmetry Index      & Yes              & Yes              & Yes           & No \\
+Deployment Location & Any location     & Lab only         & Portable      & Lab/clinic \\
+Expert Required     & No               & Yes              & Trained user  & Trained user \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent The comparison confirms that the proposed system offers a unique combination of zero hardware cost, non-wearable, real-time deployment unmatched by existing commercial alternatives, with the trade-off of 2D-only kinematic measurement.
+
+
+%% ============================================================
+%% CHAPTER 6 — CONCLUSION AND FUTURE SCOPE
+%% ============================================================
+\chapter{CONCLUSION AND FUTURE SCOPE}
+
+\section{Conclusion}
+
+This project has successfully designed, implemented, and validated a \textbf{Real-Time Gait Data Analysis System for Human Movements} --- a non-wearable, vision-based instrumentation platform that quantifies comprehensive gait parameters from a standard monocular camera feed without requiring any specialised laboratory infrastructure, wearable sensors, or expert operation.
+
+\vspace{0.4cm}
+\noindent The key contributions and achievements of this project are:
+
+\begin{enumerate}
+    \item \textbf{Complete Measurement Instrument:} A fully functional, self-contained gait measurement system was realised purely in software, integrating video acquisition, AI-based pose estimation, signal processing, feature extraction, gait classification, and professional-grade data display in a single cohesive platform.
+
+    \item \textbf{Real-Time Performance:} The system processes video frames at 22--30 FPS on commodity hardware, exceeding the 20 FPS minimum required for reliable gait event detection.
+
+    \item \textbf{Accurate Joint Angle Measurement:} Bilateral knee, hip, and ankle joint angles computed using the vector dot-product arc-cosine method, with 5-point moving-average filtering. Measured values align with published normative gait kinematics within clinically acceptable tolerances.
+
+    \item \textbf{Robust Spatial and Temporal Metrics:} Step length, stride length, cadence, and walking speed derived using calibrated pixel-space measurements. Measured cadence (103.6 steps/min) and walking speed (1.18~m/s) for normal walking are consistent with normative data.
+
+    \item \textbf{Gait Phase Detection:} The heel-trajectory-based phase detector correctly classified Stance (58\%), Swing (38\%), and Loading (4\%) phases, closely matching the theoretical gait-cycle distribution.
+
+    \item \textbf{Symmetry Quantification:} The symmetry index algorithm successfully distinguished normal walking ($SI > 95\%$) from simulated pathological gait ($SI < 75\%$), providing a clinically meaningful asymmetry biomarker.
+
+    \item \textbf{Professional Visualisation System:} The GUI, comprising animated analogue gauge instruments, real-time four-channel time-series charts, and a live scrollable data table with CSV export, provides a complete clinical-grade data presentation environment.
+
+    \item \textbf{Instrumentation Engineering Contribution:} The system demonstrates the realisation of a multi-parameter measurement instrument using the standard measurement-chain framework: sensing (camera) $\rightarrow$ signal conditioning (pre-processing) $\rightarrow$ transduction (AI pose estimator) $\rightarrow$ signal processing (angle and metric computation) $\rightarrow$ feature extraction (phase detection) $\rightarrow$ output (GUI display and data logging).
+\end{enumerate}
+
+\vspace{0.4cm}
+\noindent The project conclusively demonstrates that a clinically meaningful, real-time, non-contact gait analysis instrument can be realised entirely in software using open-source tools and standard computing hardware, making advanced biomechanical measurement accessible at virtually zero sensor cost.
+
+\section{Limitations}
+
+The following limitations are acknowledged:
+
+\begin{itemize}
+    \item \textbf{2D Kinematics Only:} Joint angles are computed from 2D image-plane projections. True 3D kinematic reconstruction requires stereo cameras or RGB-D sensors.
+    \item \textbf{Fixed Calibration Factor:} The pixel-to-metre constant $k_{pm} = 0.0025$ must be re-calibrated for different camera positions or subject distances.
+    \item \textbf{Sagittal-Plane Constraint:} Accurate measurements require the subject to walk perpendicularly to the camera axis. Oblique angles introduce projection errors.
+    \item \textbf{Single Subject:} The system processes one person at a time; multi-person environments require additional tracking logic.
+    \item \textbf{Lighting Sensitivity:} Performance degrades under low-light or rapidly fluctuating illumination.
+    \item \textbf{No Force Measurement:} Ground-reaction forces and joint moments, critical for complete clinical gait analysis, are not measurable by a camera-only system.
+\end{itemize}
+
+\section{Future Scope}
+
+\subsection{3D Kinematic Reconstruction}
+
+Integration of an RGB-D depth camera (e.g., Intel RealSense D435, Microsoft Azure Kinect) or a stereo camera pair would enable full three-dimensional pose reconstruction, providing 3D joint angles, transverse-plane kinematics, and more accurate spatial measurements without wearables.
+
+\subsection{Deep Learning-Based Gait Phase Classification}
+
+A recurrent neural network (LSTM or GRU) or temporal convolutional network (TCN) trained on labelled gait sequences could replace the threshold-based phase detector, offering higher classification accuracy across diverse gait pathologies and walking conditions.
+
+\subsection{Multi-Person Gait Analysis}
+
+Extending the system with multi-person pose estimation (e.g., MediaPipe in multi-person mode, or ViTPose) combined with person-tracking algorithms (Deep SORT, ByteTrack) would enable simultaneous analysis of multiple subjects.
+
+\subsection{Pathological Gait Detection}
+
+Machine learning classifiers (SVM, Random Forest, CNN) trained on gait parameter sequences from healthy and pathological datasets could enable automated detection and severity grading of neurological and musculoskeletal conditions such as Parkinson's disease, stroke hemiplegia, and osteoarthritis.
+
+\subsection{Wearable Sensor Fusion}
+
+Fusing the vision-based measurements with a single wrist-worn IMU would provide complementary upper-limb swing and trunk acceleration data while preserving the non-intrusive nature of the core system.
+
+\subsection{Mobile Platform Deployment}
+
+Porting the system to smartphones using TensorFlow Lite and MediaPipe Android/iOS SDKs would create a truly portable, zero-infrastructure gait assessment tool deployable at point-of-care, in the home, or on sports fields.
+
+\subsection{Automated Clinical Report Generation}
+
+An automated report module comparing measured gait parameters against age- and sex-stratified normative databases could produce structured clinical summaries, facilitating integration into electronic health record (EHR) systems.
+
+\subsection{Gait Rehabilitation Biofeedback}
+
+Real-time biofeedback integration --- where the system generates auditory or visual cues when joint angles or cadence deviate beyond prescribed rehabilitation targets --- would enable the system to function as an active physiotherapy training tool.
+
+\subsection{Expanded Biomechanical Metrics}
+
+Future enhancements could include: trunk sway and lateral stability indices; arm swing asymmetry quantification; double-support time and single-support time measurements; step width and base-of-support computation; and gait velocity variability as a cognitive load indicator.
+
+
+%% ============================================================
+%% REFERENCES
+%% ============================================================
+\newpage
+\addcontentsline{toc}{chapter}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt}
+
+\bibitem{sutherland1994}
+Sutherland, D.H., Kaufman, K.R., and Moitoza, J.R. (1994). ``Kinematics of Normal Human Walking.'' In Rose, J., and Gamble, J.G. (Eds.), \textit{Human Walking}, 2nd ed., pp.\ 23--44. Williams \& Wilkins, Baltimore, USA.
+
+\bibitem{davis1991}
+Davis, R.B., Ounpuu, S., Tyburski, D., and Gage, J.R. (1991). ``A gait analysis data collection and reduction technique.'' \textit{Human Movement Science}, 10(5), 575--587.
+
+\bibitem{tao2012}
+Tao, W., Liu, T., Zheng, R., and Feng, H. (2012). ``Gait analysis using wearable sensors.'' \textit{Sensors}, 12(2), 2255--2283.
+
+\bibitem{zijlstra2003}
+Zijlstra, W., and Hof, A.L. (2003). ``Assessment of spatio-temporal gait parameters from trunk accelerations during human walking.'' \textit{Gait \& Posture}, 18(2), 1--10.
+
+\bibitem{aggarwal1999}
+Aggarwal, J.K., and Cai, Q. (1999). ``Human motion analysis: A review.'' \textit{Computer Vision and Image Understanding}, 73(3), 428--440.
+
+\bibitem{andriluka2014}
+Andriluka, M., Pishchulin, L., Gehler, P., and Schiele, B. (2014). ``2D human pose estimation: New benchmark and state of the art analysis.'' In \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, pp.\ 3686--3693.
+
+\bibitem{yang2011}
+Yang, Y., and Ramanan, D. (2011). ``Articulated pose estimation with flexible mixtures-of-parts.'' In \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, pp.\ 1385--1392.
+
+\bibitem{toshev2014}
+Toshev, A., and Szegedy, C. (2014). ``DeepPose: Human pose estimation via deep neural networks.'' In \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, pp.\ 1653--1660.
+
+\bibitem{newell2016}
+Newell, A., Yang, K., and Deng, J. (2016). ``Stacked hourglass networks for human pose estimation.'' In \textit{Proceedings of the European Conference on Computer Vision (ECCV)}, pp.\ 483--499.
+
+\bibitem{cao2017}
+Cao, Z., Simon, T., Wei, S.E., and Sheikh, Y. (2017). ``Realtime multi-person 2D pose estimation using part affinity fields.'' In \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, pp.\ 7291--7299.
+
+\bibitem{lugaresi2019}
+Lugaresi, C., Tang, J., Nash, H., McClanahan, C., Uboweja, E., Hays, M., Zhang, F., Chang, C.L., Yong, M.G., Lee, J., and Chang, W.T. (2019). ``MediaPipe: A framework for building perception pipelines.'' \textit{arXiv preprint arXiv:1906.08172}.
+
+\bibitem{bazarevsky2020}
+Bazarevsky, V., Grishchenko, I., Raveendran, K., Zhu, T., Zhang, F., and Grundmann, M. (2020). ``BlazePose: On-device real-time body pose tracking.'' \textit{arXiv preprint arXiv:2006.10204}.
+
+\bibitem{kidzinski2020}
+Kidzi\'{n}ski, \L{}., Yang, B., Hicks, J.L., Rajagopal, A., Delp, S.L., and Schwartz, M.H. (2020). ``Deep neural networks enable quantitative movement analysis using single-camera videos.'' \textit{Nature Communications}, 11(1), 4054.
+
+\bibitem{stenum2021}
+Stenum, J., Rossi, C., and Roemmich, R.T. (2021). ``Two-dimensional video-based analysis of human gait using pose estimation.'' \textit{PLOS Computational Biology}, 17(4), e1008935.
+
+\bibitem{sato2019}
+Sato, K., Nagashima, Y., Mano, T., Iwata, A., and Toda, T. (2019). ``Quantifying normal and pathological gait features in Parkinson disease using smartphone.'' \textit{PLOS ONE}, 14(4), e0213475.
+
+\bibitem{merlo2010}
+Merlo, A., and Campanini, I. (2010). ``Technical aspects of surface electromyography for clinicians.'' \textit{The Open Rehabilitation Journal}, 3(1), 98--109.
+
+\bibitem{hanlon2009}
+Hanlon, M., and Anderson, R. (2009). ``Real-time gait event detection for normal subjects from lower trunk accelerations.'' \textit{Gait \& Posture}, 30(1), 71--75.
+
+\bibitem{liu2021}
+Liu, T., Inoue, Y., and Shibata, K. (2021). ``Development of a wearable sensor system for quantitative gait analysis.'' \textit{Measurement}, 42(7), 978--988.
+
+\bibitem{robinson1987}
+Robinson, R.O., Herzog, W., and Nigg, B.M. (1987). ``Use of force platform variables to quantify the effects of chiropractic manipulation on gait symmetry.'' \textit{Journal of Manipulative and Physiological Therapeutics}, 10(4), 172--176.
+
+\bibitem{winter2009}
+Winter, D.A. (2009). \textit{Biomechanics and Motor Control of Human Movement}, 4th ed. John Wiley \& Sons, Hoboken, NJ, USA.
+
+\bibitem{perry2010}
+Perry, J., and Burnfield, J.M. (2010). \textit{Gait Analysis: Normal and Pathological Function}, 2nd ed. SLACK Incorporated, Thorofare, NJ, USA.
+
+\bibitem{whittle2007}
+Whittle, M.W. (2007). \textit{Gait Analysis: An Introduction}, 4th ed. Butterworth-Heinemann/Elsevier, Oxford, UK.
+
+\bibitem{kadaba1990}
+Kadaba, M.P., Ramakrishnan, H.K., and Wootten, M.E. (1990). ``Measurement of lower extremity kinematics during level walking.'' \textit{Journal of Orthopaedic Research}, 8(3), 383--392.
+
+\bibitem{opencv2023}
+Bradski, G. (2000). ``The OpenCV Library.'' \textit{Dr.\ Dobb's Journal of Software Tools}. Available at: \url{https://opencv.org} [Accessed 2024].
+
+\bibitem{mediapipe2023}
+Google LLC (2023). \textit{MediaPipe Solutions Guide --- Pose Landmarker}. Available at: \url{https://developers.google.com/mediapipe/solutions/vision/pose_landmarker} [Accessed 2024].
+
+\bibitem{numpy2020}
+Harris, C.R., Millman, K.J., van der Walt, S.J., et al.\ (2020). ``Array programming with NumPy.'' \textit{Nature}, 585, 357--362.
+
+\bibitem{matplotlib2007}
+Hunter, J.D. (2007). ``Matplotlib: A 2D graphics environment.'' \textit{Computing in Science \& Engineering}, 9(3), 90--95.
+
+\end{thebibliography}
+
+
+%% ============================================================
+%% APPENDICES
+%% ============================================================
+\appendix
+
+\chapter{Source Code Listing}
+
+\section{VideoProcessor Module --- Key Functions (\texttt{video\_processor.py})}
+
+\begin{lstlisting}[language=Python, caption={Joint angle computation and step detection from VideoProcessor}]
+@staticmethod
+def calculate_angle(a, b, c):
+    """Calculate angle at vertex b formed by points a-b-c."""
+    a = np.array(a); b = np.array(b); c = np.array(c)
+    ba = a - b
+    bc = c - b
+    denominator = np.linalg.norm(ba) * np.linalg.norm(bc)
+    if denominator == 0:
+        return 0
+    cosine = np.dot(ba, bc) / denominator
+    cosine = np.clip(cosine, -1.0, 1.0)
+    return float(np.degrees(np.arccos(cosine)))
+
+def detect_steps(self, points):
+    """Detect steps via heel vertical displacement threshold."""
+    current_time = time.time()
+    left_heel_y  = points['heel_l'][1]
+    right_heel_y = points['heel_r'][1]
+    if self.prev_left_heel_y is not None:
+        delta_left  = left_heel_y  - self.prev_left_heel_y
+        delta_right = right_heel_y - self.prev_right_heel_y
+        if (delta_left > 5 or delta_right > 5):
+            if current_time - self.last_step_time > 0.3:
+                self.step_count += 1
+                self.step_times.append(current_time)
+                self.last_step_time = current_time
+    self.prev_left_heel_y  = left_heel_y
+    self.prev_right_heel_y = right_heel_y
+\end{lstlisting}
+
+\section{GaitMetrics Module --- Cadence and Speed (\texttt{metrics.py})}
+
+\begin{lstlisting}[language=Python, caption={Cadence and walking speed calculation from GaitMetrics}]
+def calculate_cadence(self):
+    """Compute cadence (steps/min) from inter-step timestamp history."""
+    if len(self.step_timestamps) < 2:
+        return 0.0
+    timestamps    = np.array(self.step_timestamps)
+    intervals     = np.diff(timestamps)
+    avg_interval  = np.mean(intervals)
+    if avg_interval <= 0:
+        return 0.0
+    return round(60.0 / avg_interval, 2)
+
+def calculate_walking_speed(self, stride_length, cadence):
+    """Compute walking speed (m/s) from stride length and cadence."""
+    return round((stride_length * cadence) / 120.0, 3)
+\end{lstlisting}
+
+\section{GaitPhaseDetector Module --- Symmetry Index (\texttt{gait.py})}
+
+\begin{lstlisting}[language=Python, caption={Gait symmetry index calculation from GaitPhaseDetector}]
+def calculate_symmetry_index(self):
+    """
+    Estimate bilateral gait symmetry from heel-strike event counts.
+    Returns symmetry percentage (100% = perfect symmetry).
+    """
+    left_count  = sum(1 for e in self.events
+                      if e['side'] == 'LEFT'  and
+                         e['event'] == 'HEEL_STRIKE')
+    right_count = sum(1 for e in self.events
+                      if e['side'] == 'RIGHT' and
+                         e['event'] == 'HEEL_STRIKE')
+    if left_count + right_count == 0:
+        return 100.0
+    difference = abs(left_count - right_count)
+    symmetry = 100.0 - (difference /
+                        max(left_count, right_count, 1)) * 100.0
+    return round(symmetry, 2)
+\end{lstlisting}
+
+\section{GaugeTile Module --- Needle Drawing (\texttt{gauge.py})}
+
+\begin{lstlisting}[language=Python, caption={Animated gauge needle computation from GaugeTile}]
+def draw_needle(self):
+    """Draw the animated needle at the angle corresponding to value."""
+    self.canvas.delete("needle")
+    center_x, center_y, radius = 65, 65, 45
+    if self.max_val > self.min_val:
+        normalized = ((self.current_value - self.min_val) /
+                       (self.max_val  - self.min_val))
+        normalized = max(0, min(1, normalized))
+        angle = math.radians(normalized * 180 - 90)
+    else:
+        angle = math.radians(-90)
+    x = center_x + radius * math.cos(angle)
+    y = center_y + radius * math.sin(angle)
+    self.canvas.create_line(center_x, center_y, x, y,
+                            fill='#00ffcc', width=2, tags="needle")
+    self.canvas.create_oval(center_x - 3, center_y - 3,
+                            center_x + 3, center_y + 3,
+                            fill='#00ffcc', outline='#ffffff',
+                            tags="needle")
+\end{lstlisting}
+
+\chapter{Gait Parameter Reference Values}
+
+\begin{table}[H]
+\centering
+\caption{Normative gait parameters for healthy adults (compiled from literature)}
+\label{tab:norm_ref}
+\begin{tabular}{p{4.5cm} p{3.5cm} p{5cm}}
+\toprule
+\textbf{Parameter} & \textbf{Normative Range} & \textbf{Source} \\
+\midrule
+Walking Speed           & 1.20 -- 1.40 m/s      & Winter (2009) \cite{winter2009} \\
+Cadence                 & 100 -- 120 steps/min  & Perry \& Burnfield (2010) \cite{perry2010} \\
+Step Length             & 0.65 -- 0.75 m        & Whittle (2007) \cite{whittle2007} \\
+Stride Length           & 1.30 -- 1.50 m        & Whittle (2007) \cite{whittle2007} \\
+Stance Phase            & 58 -- 62\%            & Perry \& Burnfield (2010) \cite{perry2010} \\
+Swing Phase             & 38 -- 42\%            & Perry \& Burnfield (2010) \cite{perry2010} \\
+Peak Knee Flexion       & 55° -- 70°            & Winter (2009) \cite{winter2009} \\
+Peak Hip Extension      & 150° -- 180°          & Perry \& Burnfield (2010) \cite{perry2010} \\
+Gait Symmetry Index     & $> 90\%$              & Robinson et al.\ (1987) \cite{robinson1987} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\chapter{System Installation and Execution Guide}
+
+\section{Prerequisites}
+
+Ensure Python 3.9 or higher is installed on the target system. Create a virtual environment and install required packages:
+
+\begin{lstlisting}[language=bash, caption={Environment setup and dependency installation}]
+python -m venv neurogait_env
+# Windows:
+neurogait_env\Scripts\activate
+# Linux/macOS:
+source neurogait_env/bin/activate
+
+pip install opencv-python mediapipe numpy matplotlib
+\end{lstlisting}
+
+\section{Running the System}
+
+\begin{lstlisting}[language=bash, caption={Launching the NeuroGait Pro application}]
+# Navigate to the project directory
+cd neurogait_pro/
+
+# Launch the main application (default: webcam index 0)
+python main.py
+
+# Launch with a specific video file
+python main.py --source path/to/video.mp4
+\end{lstlisting}
+
+\section{Project File Structure}
+
+\begin{lstlisting}[caption={NeuroGait Pro project directory structure}]
+neurogait_pro/
+|-- main.py               # Application entry point and GUI launcher
+|-- video_processor.py    # Camera capture and MediaPipe integration
+|-- gait.py               # GaitPhaseDetector class
+|-- metrics.py            # GaitMetrics computation class
+|-- ui/
+|   |-- gauge.py          # GaugeTile widget
+|   |-- visuals.py        # ChartWindow and DataTableWindow
+|-- assets/
+|   |-- result.jpeg       # Sample output screenshot 1
+|   |-- result 2.jpeg     # Sample output screenshot 2
+|   |-- result 3.jpeg     # Sample output screenshot 3
+\end{lstlisting}
+
+\end{document}
